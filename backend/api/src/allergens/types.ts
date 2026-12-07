@@ -57,11 +57,14 @@ export type AllergenFinding = SupportedAllergenFinding | (AllergenFindingDetails
 
 export type AllergenReviewReason =
   | 'source_conflict'
+  | 'source_equivalence_unverified'
   | 'alternative_ingredient'
   | 'ambiguous_ingredient'
   | 'precautionary_scope_unclear'
   | 'partial_ingredient_information'
   | 'unsupported_clause_language'
+  | 'unrecognized_clause_content'
+  | 'evidence_unmappable'
   | 'threshold_unknown';
 
 export type InsufficientIngredientReason =
@@ -70,12 +73,22 @@ export type InsufficientIngredientReason =
   | 'generated_translation_only'
   | 'unusable_ingredient_information';
 
+export type AllergenAnalysisCoverage = {
+  readonly categoryIds: readonly AllergenCategoryId[];
+  readonly languageCapabilities: readonly { language: 'en' | 'ru' | 'kk'; coverage: 'limited' }[];
+  readonly input: 'unavailable' | 'recognized_vocabulary' | 'partial_or_uncertain' | 'unrecognized';
+  readonly sourceField: AllergenEvidenceLocation['field'] | null;
+  readonly languageHints: readonly string[];
+  readonly observedScripts: readonly ('latin' | 'cyrillic' | 'other')[];
+};
+
 export type AllergenAnalysisResult = {
   productId: string;
   /** Fingerprint of the ingredient inputs used for this result. */
   inputRevision: string;
   mode: AllergenAnalysisMode;
   methodologyVersion: string;
+  coverage: AllergenAnalysisCoverage;
 } & (
   // An empty completed result describes the supported analysis of the supplied text.
   | { status: 'completed'; findings: SupportedAllergenFinding[]; reasons: [] }
