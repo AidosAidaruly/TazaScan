@@ -302,6 +302,13 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             else
               ProductScoreSummaryCard(product: _product),
             const SizedBox(height: 16),
+            AllergenAnalysisSection(
+              key: ValueKey(_product.id),
+              analysis: _allergenAnalysis,
+              error: _allergenError,
+              onRetry: _loadAllergenAnalysis,
+            ),
+            const SizedBox(height: 16),
             HalalCheckCard(halalCheck: _product.halalCheck),
             const SizedBox(height: 24),
             ProductNutritionSection(product: _product),
@@ -311,13 +318,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             ],
             const SizedBox(height: 16),
             ProductInfoSection(product: _product),
-            const SizedBox(height: 16),
-            AllergenAnalysisSection(
-              key: ValueKey(_product.id),
-              analysis: _allergenAnalysis,
-              error: _allergenError,
-              onRetry: _loadAllergenAnalysis,
-            ),
             const SizedBox(height: 16),
             ProductDataReliabilitySection(product: _product),
             const SizedBox(height: 16),
