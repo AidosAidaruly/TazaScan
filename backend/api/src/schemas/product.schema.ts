@@ -27,6 +27,8 @@ export const productIdParamsSchema = z.object({
   id: z.string().uuid()
 });
 
+export const allergenAnalysisQuerySchema = z.strictObject({});
+
 export const barcodeParamsSchema = z.object({
   barcode: z.string().refine(isSupportedProductBarcode, {
     message: 'Barcode must be EAN-8, EAN-13, or UPC-A digits.'

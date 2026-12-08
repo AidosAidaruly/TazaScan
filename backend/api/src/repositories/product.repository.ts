@@ -83,6 +83,23 @@ export class ProductRepository {
     }
   }
 
+  findAllergenAnalysisProduct(id: string) {
+    return prisma.product.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        ingredients: true,
+        ingredientsTextOriginal: true,
+        ingredientsTextOriginalLanguage: true,
+        ingredientsTextRu: true,
+        ingredientsTextTranslatedRu: true,
+        source: true,
+        dataStatus: true,
+        lastVerifiedAt: true
+      }
+    });
+  }
+
   async findByBarcode(barcode: string): Promise<ProductWithCanonicalFamily | null> {
     try {
       return await prisma.product.findUnique({
