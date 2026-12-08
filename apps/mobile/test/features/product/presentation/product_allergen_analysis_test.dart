@@ -10,7 +10,10 @@ import 'package:project/src/features/product/domain/repositories/allergen_analys
 import 'package:project/src/features/product/domain/services/product_service.dart';
 import 'package:project/src/features/product/presentation/screens/product_details_screen.dart';
 import 'package:project/src/features/product/presentation/widgets/allergen_analysis_section.dart';
+import 'package:project/src/features/product/presentation/widgets/halal_check_card.dart';
 import 'package:project/src/features/product/presentation/widgets/product_hero_card.dart';
+import 'package:project/src/features/product/presentation/widgets/product_nutrition_section.dart';
+import 'package:project/src/features/product/presentation/widgets/product_score_summary_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../test_product_factory.dart';
@@ -38,6 +41,11 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text(_limitedEmpty), findsOneWidget);
+      expect(
+        find.text('Аллергены всё равно могут присутствовать.'),
+        findsOneWidget,
+      );
+      expect(find.byIcon(Icons.search_off_rounded), findsOneWidget);
       expect(find.textContaining('без аллергенов'), findsNothing);
       expect(find.textContaining('безопас'), findsNothing);
     },
@@ -59,11 +67,14 @@ void main() {
         AllergenAnalysisModel.fromResponse(response),
       );
       await _reachAnalysis(tester);
-      expect(
-        find.text('Найдены упоминания в составе или предупреждениях.'),
-        findsOneWidget,
-      );
+      expect(find.text('Найдены упоминания аллергенов'), findsOneWidget);
       expect(find.text('Упоминание в составе'), findsOneWidget);
+      expect(find.byIcon(Icons.local_drink_outlined), findsOneWidget);
+      expect(find.text('Категории в охвате анализа (2)'), findsOneWidget);
+      expect(find.text('Категории с упоминаниями (1)'), findsOneWidget);
+      expect(find.text('Молоко, Категория без перевода'), findsNothing);
+      expect(find.text('английский'), findsNothing);
+      await _expand(tester, 'Подробнее об анализе');
       expect(find.text('Молоко, Категория без перевода'), findsOneWidget);
       expect(find.text('английский'), findsOneWidget);
       expect(find.textContaining('казахский'), findsNothing);
@@ -81,6 +92,11 @@ void main() {
         AllergenAnalysisModel.fromResponse(
           allergenResponse(
             status: 'needs_review',
+            reasons: const [
+              'source_equivalence_unverified',
+              'unrecognized_clause_content',
+              'future_reason',
+            ],
             findings: [
               allergenFinding(quote: ' МОЛОКО🥛 '),
               allergenFinding(
@@ -99,9 +115,16 @@ void main() {
       );
       await _reachAnalysis(tester);
       expect(find.text('Требуется дополнительная проверка.'), findsOneWidget);
+      expect(find.text('Категории с упоминаниями (2)'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Упоминание в составе')).dy,
+        lessThan(
+          tester.getTopLeft(find.text('Требуется дополнительная проверка.')).dy,
+        ),
+      );
       expect(
         find.text('Соответствие версий состава не подтверждено.'),
-        findsOneWidget,
+        findsNothing,
       );
       expect(find.text('Неоднозначное упоминание'), findsOneWidget);
       await _expand(tester, 'Упоминание в составе');
@@ -114,6 +137,24 @@ void main() {
       expect(find.text('Формулировка предупреждения'), findsOneWidget);
       expect(find.text('Русский текст из источника'), findsWidgets);
       expect(find.text(_limitedEmpty), findsNothing);
+      await _expand(tester, 'Подробнее об анализе');
+      expect(
+        find.text('Соответствие версий состава не подтверждено.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Часть формулировок не удалось распознать.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Проверьте дополнительные сведения на упаковке.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('лишь частично'), findsOneWidget);
+      expect(
+        find.textContaining('Перед употреблением проверьте'),
+        findsOneWidget,
+      );
     },
   );
 
@@ -135,8 +176,9 @@ void main() {
           of: find.byType(AllergenAnalysisSection),
           matching: find.byType(ExpansionTile),
         ),
-        findsNothing,
+        findsOneWidget,
       );
+      expect(find.text('Категории с упоминаниями (0)'), findsNothing);
     });
   }
 
@@ -149,6 +191,7 @@ void main() {
         const NetworkException('offline'),
       );
       await _reachAnalysis(tester);
+      expect(find.text('Анализ недоступен'), findsOneWidget);
       expect(
         find.textContaining('Проверьте подключение к сети'),
         findsOneWidget,
@@ -353,10 +396,57 @@ void main() {
     await change;
     expect(find.text('Аллергендер'), findsOneWidget);
     expect(find.text('Құрамда аталған'), findsOneWidget);
+    expect(find.text('Аталған санаттар (1)'), findsOneWidget);
+    expect(find.text('Талдау туралы толығырақ'), findsOneWidget);
     expect(find.text('Құрамында глютен бар дәнді дақылдар'), findsOneWidget);
     expect(_quote('wheat flour'), findsOneWidget);
     expect(repository.calls, [allergenProductId]);
   });
+
+  testWidgets('uses a neutral separate row for an unknown finding category', (
+    tester,
+  ) async {
+    final repository = _ControlledRepository();
+    await _pumpDetails(tester, repository);
+    final response = allergenResponse(
+      findings: [allergenFinding(category: 'future_category')],
+    );
+    final data = response['data'] as Map<String, dynamic>;
+    (data['coverage'] as Map<String, dynamic>)['categoryIds'] = [
+      'future_category',
+    ];
+    repository.requests.single.complete(
+      AllergenAnalysisModel.fromResponse(response),
+    );
+    await _reachAnalysis(tester);
+    expect(find.text('Категория без перевода'), findsOneWidget);
+    expect(find.byIcon(Icons.label_outline), findsOneWidget);
+    expect(find.text('future_category'), findsNothing);
+    await _expand(tester, 'Упоминание в составе');
+    expect(_quote('МОЛОКО'), findsOneWidget);
+  });
+
+  testWidgets(
+    'places analysis below the score and above Halal Check and nutrition',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1600));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final repository = _ControlledRepository();
+      await _pumpDetails(tester, repository);
+      repository.requests.single.complete(
+        emptyAllergenAnalysis(allergenProductId),
+      );
+      await tester.pumpAndSettle();
+      double top(Type type) => tester.getTopLeft(find.byType(type)).dy;
+      expect(top(ProductHeroCard), lessThan(top(ProductScoreSummaryCard)));
+      expect(
+        top(ProductScoreSummaryCard),
+        lessThan(top(AllergenAnalysisSection)),
+      );
+      expect(top(AllergenAnalysisSection), lessThan(top(HalalCheckCard)));
+      expect(top(HalalCheckCard), lessThan(top(ProductNutritionSection)));
+    },
+  );
 
   testWidgets(
     'wraps long evidence and labels in a narrow dark layout with larger text',
@@ -449,7 +539,8 @@ Future<void> _reachAnalysis(WidgetTester tester) async {
 
 Future<void> _expand(WidgetTester tester, String label) async {
   final tile = find.text(label);
-  await tester.ensureVisible(tile);
+  await Scrollable.ensureVisible(tester.element(tile), alignment: 0.4);
+  await tester.pumpAndSettle();
   await tester.tap(tile);
   await tester.pumpAndSettle();
 }

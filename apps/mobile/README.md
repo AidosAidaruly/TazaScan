@@ -45,7 +45,9 @@ When a saved product is opened:
 
 Product Details requests analysis separately using the selected product ID and the existing API base URL. Barcode, text search, photo search, favorites, and history use the same screen. The app keeps analysis in screen state only. An unavailable request shows its own error while product details and cached summaries stay usable.
 
-The Russian and Kazakh section shows the current result status, detector coverage, and expandable original quotations. Review and missing information have distinct statuses. An empty completed result is limited to the categories and vocabulary covered by this analysis. [Diploma methodology](../../docs/diploma/allergen-domain-design.md#flutter-product-details)
+The Russian and Kazakh allergen card sits between the score summary and Halal Check. It shows a compact result summary and the findings before any additional review warning. Each finding expands to show its original quotations, with separate labels for ingredient mentions, warning qualifiers, context, and sources.
+
+The collapsed analysis details show how many categories the detector covers. Expand them to see the category names, language support, and review reasons. An empty completed result is limited to the supported coverage, and the reminder to check the packaging remains visible. [Diploma methodology](../../docs/diploma/allergen-domain-design.md#flutter-product-details)
 
 ## Future Account Sync
 

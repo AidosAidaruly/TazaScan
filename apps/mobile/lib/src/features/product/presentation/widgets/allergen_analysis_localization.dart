@@ -22,29 +22,61 @@ extension AllergenAnalysisStrings on TazaStrings {
   String get allergenEvidence =>
       pick(ru: 'Исходный текст', kk: 'Бастапқы мәтін');
 
-  String allergenStatus(AllergenAnalysis analysis) => switch (analysis.status) {
-    AllergenAnalysisStatus.completed when analysis.findings.isEmpty => pick(
-      ru: 'В пределах поддерживаемого анализа упоминания аллергенов не обнаружены.',
-      kk: 'Талдау қамтитын санаттар бойынша аллергендердің аталғаны анықталмады.',
-    ),
-    AllergenAnalysisStatus.completed => pick(
-      ru: 'Найдены упоминания в составе или предупреждениях.',
-      kk: 'Құрамнан немесе ескертулерден аллерген атаулары табылды.',
-    ),
-    AllergenAnalysisStatus.needsReview => pick(
-      ru: 'Требуется дополнительная проверка.',
-      kk: 'Қосымша тексеру қажет.',
-    ),
-    AllergenAnalysisStatus.insufficientData => pick(
-      ru: 'Недостаточно сведений о составе для анализа.',
-      kk: 'Талдау үшін құрам туралы ақпарат жеткіліксіз.',
-    ),
-  };
+  String get allergenDetails =>
+      pick(ru: 'Подробнее об анализе', kk: 'Талдау туралы толығырақ');
+
+  String get allergenReviewHeading => pick(
+    ru: 'Требуется дополнительная проверка.',
+    kk: 'Қосымша тексеру қажет.',
+  );
+
+  String get allergenReviewNote => pick(
+    ru: 'В сведениях о составе остались неясности.',
+    kk: 'Құрам туралы мәлімет толық анық емес.',
+  );
+
+  String get allergenInsufficientData => pick(
+    ru: 'Недостаточно сведений о составе для анализа.',
+    kk: 'Талдау үшін құрам туралы ақпарат жеткіліксіз.',
+  );
+
+  String get allergenEmptyResult => pick(
+    ru: 'В пределах поддерживаемого анализа упоминания аллергенов не обнаружены.',
+    kk: 'Талдау қамтитын санаттар бойынша аллергендердің аталғаны анықталмады.',
+  );
+
+  String get allergenEmptyCaution => pick(
+    ru: 'Аллергены всё равно могут присутствовать.',
+    kk: 'Өнімде аллергендер болуы мүмкін.',
+  );
+
+  String get allergenMentionsFound => pick(
+    ru: 'Найдены упоминания аллергенов',
+    kk: 'Аллергендер туралы мәлімет табылды',
+  );
+
+  String allergenMentionedCategories(int count) => pick(
+    ru: 'Категории с упоминаниями ($count)',
+    kk: 'Аталған санаттар ($count)',
+  );
+
+  String allergenCoverageSummary(int count) => pick(
+    ru: 'Категории в охвате анализа ($count)',
+    kk: 'Талдау қамтитын санаттар ($count)',
+  );
+
+  String get allergenRulesDescription => pick(
+    ru: 'Анализ ищет знакомые слова в составе и предупреждениях по словарю и правилам.',
+    kk: 'Талдау құрам мен ескертулердегі сөздерді сөздік пен ережелер арқылы іздейді.',
+  );
+
+  String get allergenUnavailable =>
+      pick(ru: 'Анализ недоступен', kk: 'Талдау қолжетімсіз');
 
   String allergenFailure(AppException error) => switch (error) {
     NetworkException() => pick(
-      ru: 'Анализ недоступен. Проверьте подключение к сети.',
-      kk: 'Талдау қолжетімсіз. Желі байланысын тексеріңіз.',
+      ru: 'Проверьте подключение к сети.',
+      kk: 'Желі байланысын тексеріңіз.',
     ),
     RequestTimeoutException() => pick(
       ru: 'Сервер не успел ответить на запрос анализа.',
@@ -100,7 +132,10 @@ extension AllergenAnalysisStrings on TazaStrings {
   };
 
   String allergenEvidenceRole(AllergenEvidenceRole role) => switch (role) {
-    AllergenEvidenceRole.mention => pick(ru: 'Упоминание', kk: 'Аталған сөз'),
+    AllergenEvidenceRole.mention => pick(
+      ru: 'Упоминание ингредиента',
+      kk: 'Аталған ингредиент',
+    ),
     AllergenEvidenceRole.qualifier => pick(
       ru: 'Формулировка предупреждения',
       kk: 'Ескертудің тұжырымы',
