@@ -20,8 +20,22 @@ enum ApiErrorKind {
   requestFailed,
 }
 
+final class ApiOperationalError {
+  const ApiOperationalError({
+    required this.code,
+    required this.message,
+    required this.retryable,
+  });
+
+  final String code;
+  final String message;
+  final bool retryable;
+}
+
 final class NotFoundException extends AppException {
-  const NotFoundException(super.message);
+  const NotFoundException(super.message, {this.operationalError});
+
+  final ApiOperationalError? operationalError;
 }
 
 /// The request never got an HTTP response (offline, DNS, refused connection).
@@ -35,10 +49,12 @@ final class ServerException extends AppException {
     super.message, {
     this.kind = ApiErrorKind.serverUnavailable,
     this.statusCode,
+    this.operationalError,
   });
 
   final ApiErrorKind kind;
   final int? statusCode;
+  final ApiOperationalError? operationalError;
 }
 
 final class RequestTimeoutException extends AppException {

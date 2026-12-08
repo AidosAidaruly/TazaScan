@@ -38,6 +38,10 @@ data -> domain
 
 The domain layer must not depend on Flutter, HTTP clients, databases, or platform-specific packages.
 
+### Product Details Allergen Analysis
+
+The Product Details screen loads analysis by product ID through a dedicated Flutter repository and the configured API client. The data layer maps the response to the allergen domain model. Product details and scoring requests have their own state. Barcode, text search, photo search, favorites, and history share the same analysis lifecycle. [Implementation details](diploma/allergen-domain-design.md#flutter-product-details)
+
 ## Backend Architecture
 
 The backend API should be organized by feature modules:

@@ -128,17 +128,6 @@ class _ProductIngredientsSectionState extends State<ProductIngredientsSection> {
               _AdditiveList(additives: additives),
             ],
           ],
-          const SizedBox(height: 18),
-          _SectionTitle(title: t.allergens),
-          const SizedBox(height: 8),
-          _SecondaryText(
-            t.pick(
-              ru:
-                  'Информация об аллергенах не указана.\nПри аллергии всегда проверяйте упаковку продукта.',
-              kk:
-                  'Аллергендер туралы ақпарат көрсетілмеген.\nАллергия болса, әрқашан өнім қаптамасын тексеріңіз.',
-            ),
-          ),
           if (product.dataStatus == 'unverified' ||
               product.dataStatus == 'community') ...[
             const SizedBox(height: 14),
@@ -205,10 +194,7 @@ class _ProductIngredientsSectionState extends State<ProductIngredientsSection> {
   }) {
     final t = context.t;
     if (!hasIngredients) {
-      return t.pick(
-        ru: 'Состав пока не указан.\nИнформация об аллергенах не указана.',
-        kk: 'Құрамы көрсетілмеген.\nАллергендер туралы ақпарат көрсетілмеген.',
-      );
+      return t.pick(ru: 'Состав пока не указан.', kk: 'Құрамы көрсетілмеген.');
     }
 
     final fragments = <String>[];
@@ -224,16 +210,12 @@ class _ProductIngredientsSectionState extends State<ProductIngredientsSection> {
       fragments.add(_additiveSummaryFragment(context, additiveCount));
     }
 
-    final firstSentence = fragments.isEmpty
+    return fragments.isEmpty
         ? t.pick(
             ru: 'Известные ингредиенты перечислены ниже.',
             kk: 'Белгілі ингредиенттер төменде көрсетілген.',
           )
         : '${_capitalize(_joinFragments(context, fragments))}.';
-    return t.pick(
-      ru: '$firstSentence\nИнформация об аллергенах не указана.',
-      kk: '$firstSentence\nАллергендер туралы ақпарат көрсетілмеген.',
-    );
   }
 
   String _ingredientSentence(BuildContext context, List<String> ingredients) {
