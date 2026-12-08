@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:project/src/core/errors/app_exception.dart';
+import 'package:project/src/features/product/domain/entities/allergen_analysis.dart';
 import 'package:project/src/features/history/data/datasources/history_local_data_source.dart';
 import 'package:project/src/features/history/data/repositories/local_history_repository.dart';
 import 'package:project/src/features/product/domain/entities/cached_product_summary.dart';
@@ -8,6 +9,7 @@ import 'package:project/src/features/product/domain/entities/nutrition_score.dar
 import 'package:project/src/features/product/domain/entities/product.dart';
 import 'package:project/src/features/product/domain/entities/taza_score_preview.dart';
 import 'package:project/src/features/product/domain/repositories/product_repository.dart';
+import 'package:project/src/features/product/domain/repositories/allergen_analysis_repository.dart';
 import 'package:project/src/features/product/domain/services/product_service.dart';
 import 'package:project/src/features/product/presentation/screens/product_details_screen.dart';
 import 'package:project/src/features/product/presentation/widgets/expandable_technical_details.dart';
@@ -21,6 +23,7 @@ import 'package:project/src/features/product/presentation/widgets/taza_score_bet
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../test_product_factory.dart';
+import '../allergen_analysis_fixture.dart';
 
 const testTazaScorePreview = TazaScorePreviewData(
   status: TazaScorePreviewStatus.calculated,
@@ -491,10 +494,6 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(
-      find.textContaining('Информация об аллергенах не указана.'),
-      findsWidgets,
-    );
   });
 
   testWidgets('shows sugar and caffeine explanations', (tester) async {
@@ -614,20 +613,18 @@ void main() {
     expect(find.textContaining('опас'), findsNothing);
   });
 
-  testWidgets('shows allergen unavailable message', (tester) async {
+  testWidgets('ingredient card leaves allergen status to the analysis card', (
+    tester,
+  ) async {
     await _pumpSection(
       tester,
       ProductInfoSection(product: createTestProduct()),
     );
 
-    expect(find.text('Аллергены'), findsOneWidget);
-    expect(
-      find.textContaining('При аллергии всегда проверяйте упаковку продукта.'),
-      findsOneWidget,
-    );
+    expect(find.text('Аллергены'), findsNothing);
     expect(
       find.textContaining('Информация об аллергенах не указана.'),
-      findsWidgets,
+      findsNothing,
     );
   });
 
@@ -849,10 +846,19 @@ Future<void> _pumpDetails(
         product: product,
         refreshFromNetwork: refreshFromNetwork,
         productService: ProductService(productRepository),
+        allergenAnalysisRepository: const _EmptyAllergenRepository(),
         enableTazaScorePreview: enableTazaScorePreview,
       ),
     ),
   );
+}
+
+class _EmptyAllergenRepository implements AllergenAnalysisRepository {
+  const _EmptyAllergenRepository();
+
+  @override
+  Future<AllergenAnalysis> findByProductId(String productId) async =>
+      emptyAllergenAnalysis(productId);
 }
 
 Future<void> _pumpSection(WidgetTester tester, Widget child) async {

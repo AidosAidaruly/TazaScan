@@ -13,10 +13,12 @@ const _invalidResponseMessage = 'Не удалось прочитать отве
 ///   [InvalidResponseException].
 /// - Any other status becomes an [AppException] chosen by status code alone. Error bodies may
 ///   be JSON, HTML or empty (e.g. from a reverse proxy); their text is never shown to users.
+///   Callers can opt in to structured operational details when the endpoint provides them.
 Map<String, dynamic> decodeApiResponse(
   int statusCode,
   String body, {
   ApiEndpoint endpoint = ApiEndpoint.standard,
+  bool includeOperationalError = false,
   String notFoundMessage = 'Не найдено.',
   String unsupportedMediaMessage =
       'Не удалось открыть изображение. Попробуй выбрать другое фото.',
@@ -26,8 +28,14 @@ Map<String, dynamic> decodeApiResponse(
     return _decodeJsonObject(body);
   }
 
+  final operationalError = includeOperationalError
+      ? _readOperationalError(body)
+      : null;
   if (statusCode == 404) {
-    throw NotFoundException(notFoundMessage);
+    throw NotFoundException(
+      notFoundMessage,
+      operationalError: operationalError,
+    );
   }
 
   final (kind, message) = switch (statusCode) {
@@ -60,11 +68,41 @@ Map<String, dynamic> decodeApiResponse(
       ApiErrorKind.ocrTimeout,
       'Распознавание заняло слишком много времени. Попробуй ещё раз.',
     ),
-    >= 500 => (ApiErrorKind.serverUnavailable, 'Сервер недоступен. Попробуй позже.'),
+    >= 500 => (
+      ApiErrorKind.serverUnavailable,
+      'Сервер недоступен. Попробуй позже.',
+    ),
     _ => (ApiErrorKind.requestFailed, requestFailedMessage),
   };
 
-  throw ServerException(message, kind: kind, statusCode: statusCode);
+  throw ServerException(
+    message,
+    kind: kind,
+    statusCode: statusCode,
+    operationalError: operationalError,
+  );
+}
+
+ApiOperationalError? _readOperationalError(String body) {
+  try {
+    final decoded = jsonDecode(body);
+    if (decoded case {
+      'error': {
+        'code': String code,
+        'message': String message,
+        'retryable': bool retryable,
+      },
+    } when code.isNotEmpty && message.isNotEmpty) {
+      return ApiOperationalError(
+        code: code,
+        message: message,
+        retryable: retryable,
+      );
+    }
+  } on FormatException {
+    // Some errors come from a proxy and have no API error envelope.
+  }
+  return null;
 }
 
 Map<String, dynamic> _decodeJsonObject(String body) {

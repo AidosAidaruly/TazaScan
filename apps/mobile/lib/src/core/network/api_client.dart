@@ -23,6 +23,8 @@ class ApiClient {
   Future<Map<String, dynamic>> getJson(
     String path, {
     Map<String, String>? queryParameters,
+    bool includeOperationalError = false,
+    bool requireValidUtf8 = false,
   }) async {
     try {
       final uri = _baseUri.replace(
@@ -38,12 +40,25 @@ class ApiClient {
 
       // Lenient decoding: an error page with invalid UTF-8 must still reach the status
       // check. Valid UTF-8 (all API JSON) decodes identically.
-      final body = utf8.decode(response.bodyBytes, allowMalformed: true);
+      final isSuccess = response.statusCode >= 200 && response.statusCode < 300;
+      final String body;
+      try {
+        body = utf8.decode(
+          response.bodyBytes,
+          allowMalformed: !requireValidUtf8 || !isSuccess,
+        );
+      } on FormatException {
+        throw const InvalidResponseException('Некорректный ответ сервера.');
+      }
 
       _debugLog('GET $path status=${response.statusCode}');
       _debugLog('GET $path bodyShape=${_bodyShape(body)}');
 
-      return _handleResponse(response.statusCode, body);
+      return _handleResponse(
+        response.statusCode,
+        body,
+        includeOperationalError,
+      );
     } on TimeoutException catch (error) {
       _debugLog('GET $path exception=${error.runtimeType}');
       throw const RequestTimeoutException(
@@ -65,13 +80,20 @@ class ApiClient {
     }
   }
 
-  Map<String, dynamic> _handleResponse(int statusCode, String responseBody) {
+  Map<String, dynamic> _handleResponse(
+    int statusCode,
+    String responseBody,
+    bool includeOperationalError,
+  ) {
     return decodeApiResponse(
       statusCode,
       responseBody,
+      includeOperationalError: includeOperationalError,
       notFoundMessage: 'Продукт не найден.',
     );
   }
+
+  void close() => _httpClient.close();
 
   String _bodyShape(String responseBody) {
     if (responseBody.isEmpty) {

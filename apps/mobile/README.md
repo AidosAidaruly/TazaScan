@@ -39,7 +39,13 @@ When a saved product is opened:
 1. Product Details renders the cached summary immediately.
 2. The screen tries to refresh fresh product data by barcode.
 3. If refresh succeeds, the UI updates and history is refreshed.
-4. If refresh fails, cached data remains visible with an `Offline data` notice.
+4. If the service cannot be reached, cached data remains visible with an `Offline data` notice.
+
+## Allergen Analysis
+
+Product Details requests analysis separately using the selected product ID and the existing API base URL. Barcode, text search, photo search, favorites, and history use the same screen. The app keeps analysis in screen state only. An unavailable request shows its own error while product details and cached summaries stay usable.
+
+The Russian and Kazakh section shows the current result status, detector coverage, and expandable original quotations. Review and missing information have distinct statuses. An empty completed result is limited to the categories and vocabulary covered by this analysis. [Diploma methodology](../../docs/diploma/allergen-domain-design.md#flutter-product-details)
 
 ## Future Account Sync
 
