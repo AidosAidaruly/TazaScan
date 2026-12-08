@@ -1,8 +1,10 @@
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
 import {
   clearProductHalalCertification,
   createProduct,
   deleteProduct,
+  getProductAllergenAnalysis,
   getProductByBarcode,
   getProductById,
   listProducts,
@@ -22,6 +24,7 @@ import { uploadProductImage } from '../middleware/image-upload';
 import { photoSearchRateLimit } from '../middleware/ocr-rate-limit';
 import { validate } from '../middleware/validate';
 import {
+  allergenAnalysisQuerySchema,
   barcodeParamsSchema,
   halalCertificationBodySchema,
   listProductsQuerySchema,
@@ -33,6 +36,14 @@ import {
 } from '../schemas/product.schema';
 
 export const productRouter = Router();
+
+const allergenAnalysisRateLimit = rateLimit({
+  windowMs: 60_000,
+  limit: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: { message: 'Too many allergen analyses. Try again later.' } }
+});
 
 productRouter.get(
   '/',
@@ -73,6 +84,14 @@ productRouter.get(
   '/:id/score-preview',
   validate(productIdParamsSchema, 'params'),
   asyncHandler(previewProductScore)
+);
+
+productRouter.get(
+  '/:id/allergen-analysis',
+  allergenAnalysisRateLimit,
+  validate(productIdParamsSchema, 'params'),
+  validate(allergenAnalysisQuerySchema, 'query'),
+  asyncHandler(getProductAllergenAnalysis)
 );
 
 productRouter.get(

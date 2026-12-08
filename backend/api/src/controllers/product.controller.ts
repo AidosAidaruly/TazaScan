@@ -9,10 +9,13 @@ import type {
   UpdateProductBody
 } from '../schemas/product.schema';
 import { NutriScoreEngine } from '../scoring/engines/nutri-score.engine';
+import { ProductAllergenAnalysisService } from '../services/product-allergen-analysis.service';
 import { ProductService } from '../services/product.service';
 import { requireParam } from '../utils/request';
 
-const productService = new ProductService(new ProductRepository(), new NutriScoreEngine());
+const productRepository = new ProductRepository();
+const productService = new ProductService(productRepository, new NutriScoreEngine());
+const productAllergenAnalysisService = new ProductAllergenAnalysisService(productRepository);
 
 export const listProducts: RequestHandler = async (_request, response) => {
   const query = response.locals.validated.query as ListProductsQuery;
@@ -40,6 +43,15 @@ export const getProductByBarcode: RequestHandler = async (request, response) => 
   response.status(200).json({
     data: product
   });
+};
+
+export const getProductAllergenAnalysis: RequestHandler = async (request, response) => {
+  const result = await productAllergenAnalysisService.getById(requireParam(request, 'id'));
+  if (result.error) {
+    response.status(result.error.code === 'PRODUCT_NOT_FOUND' ? 404 : 500).json(result);
+    return;
+  }
+  response.status(200).json(result);
 };
 
 export const previewProductScore: RequestHandler = async (request, response) => {

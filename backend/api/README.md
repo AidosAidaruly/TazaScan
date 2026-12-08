@@ -68,6 +68,7 @@ Public:
 GET /products
 GET /products/:id
 GET /products/barcode/:barcode
+GET /products/:id/allergen-analysis
 ```
 
 Admin only:
@@ -102,6 +103,70 @@ Delete product:
 curl -X DELETE http://localhost:4000/products/PRODUCT_ID \
   -H "Authorization: Bearer ACCESS_TOKEN"
 ```
+
+## Product allergen analysis
+
+`GET /products/:id/allergen-analysis` is a public read, like product detail by ID. It takes a product UUID and an empty query. A `mode` parameter, including `mode=hybrid`, is rejected. Catalog rows are accessible regardless of verification status. A pending submission is a separate record and has no analysis route here.
+
+```bash
+curl http://localhost:4000/products/11111111-1111-4111-8111-111111111111/allergen-analysis
+```
+
+The service reads the requested record's stored ingredient fields in one Prisma query and invokes `rules-v2/eaeu-allergens-v1/demo-dictionary-v1`. The result includes the product ID, input revision, mode, methodology, status, reasons, coverage and findings. Coverage lists the five implemented categories and limited English, Russian, and Kazakh capabilities. Each evidence quote uses zero-based half-open UTF-16 offsets into its unchanged source field, or into the original array entry identified by `index`. Precautionary evidence includes its qualifier. An empty `completed` result describes the available text within the reported coverage. `insufficient_data` means the input lacked usable ingredient evidence.
+
+Example response for the fixture above with original text `Milk. May contain soy.`:
+
+```json
+{
+  "data": {
+    "productId": "11111111-1111-4111-8111-111111111111",
+    "inputRevision": "c276b056245829cb52167b471df1c906a46b13df456add7f58da045ae1a5b4dc",
+    "mode": "rules",
+    "methodologyVersion": "rules-v2/eaeu-allergens-v1/demo-dictionary-v1",
+    "status": "completed",
+    "reasons": [],
+    "coverage": {
+      "categoryIds": ["milk", "soy", "egg", "gluten_cereals", "peanut"],
+      "languageCapabilities": [
+        { "language": "en", "coverage": "limited" },
+        { "language": "ru", "coverage": "limited" },
+        { "language": "kk", "coverage": "limited" }
+      ],
+      "input": "recognized_vocabulary",
+      "sourceField": "ingredientsTextOriginal",
+      "languageHints": ["en"],
+      "observedScripts": ["latin"]
+    },
+    "findings": [
+      {
+        "categoryId": "milk", "statement": "direct", "method": "rule",
+        "methodologyVersion": "rules-v2/eaeu-allergens-v1/demo-dictionary-v1",
+        "evidence": [
+          { "field": "ingredientsTextOriginal", "start": 0, "end": 4, "quote": "Milk", "role": "mention" }
+        ]
+      },
+      {
+        "categoryId": "soy", "statement": "precautionary", "method": "rule",
+        "methodologyVersion": "rules-v2/eaeu-allergens-v1/demo-dictionary-v1",
+        "evidence": [
+          { "field": "ingredientsTextOriginal", "start": 18, "end": 21, "quote": "soy", "role": "mention" },
+          { "field": "ingredientsTextOriginal", "start": 6, "end": 17, "quote": "May contain", "role": "qualifier" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+| HTTP status | Response |
+|---|---|
+| 200 | `{ "data": ... }` with `completed`, `needs_review`, or `insufficient_data`. |
+| 400 | Standard validation error with `message` and `details` when the UUID or query is invalid. |
+| 404 | `{ "error": { "code": "PRODUCT_NOT_FOUND", "message": "Product not found", "retryable": false } }`. |
+| 429 | Standard rate-limit error envelope. This route allows 60 requests per IP per minute in each server process. |
+| 500 | Typed `ANALYSIS_FAILED` error for database failures, detector failures, or stored input above the analysis limits. Only database failures are marked retryable. The error contains no findings or internal exception details. |
+
+The service checks the stored label fields against 10,000 UTF-16 code units per field, with up to 300 array entries and 500 code units per entry. Oversized legacy input is rejected before synchronous analysis. The endpoint runs on demand, without persistence or caching. [Methodology and source policy](../../docs/diploma/allergen-domain-design.md)
 
 ## Admin Panel Notes
 
