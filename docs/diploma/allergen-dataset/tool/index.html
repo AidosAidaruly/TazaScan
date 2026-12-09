@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>TazaScan Annotation Workspace</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true">T</span><div><strong>TazaScan</strong><small>Allergen dataset research</small></div></div>
+    <div id="workspace-summary" class="summary" aria-live="polite">Opening local workspace…</div>
+  </header>
+  <main class="layout">
+    <aside class="card sidebar" aria-label="Workspace navigation">
+      <div class="tabbar">
+        <button type="button" id="records-tab" aria-pressed="true">Records</button>
+        <button type="button" id="sources-tab" aria-pressed="false">Sources</button>
+      </div>
+      <label class="control">Search records or sources <input id="search" type="search" placeholder="Name, ID, or status"></label>
+      <button type="button" class="primary" id="create">New record</button>
+      <ul id="items" class="items"></ul>
+      <button type="button" id="export">Export validated JSONL</button>
+    </aside>
+    <div class="main-pane">
+      <p class="notice" id="demo-notice" hidden>Synthetic examples only. This workspace is ineligible for experimental evaluation.</p>
+      <section id="feedback" aria-live="polite" hidden></section>
+      <section id="editor" aria-label="Current editor" aria-busy="true"></section>
+    </div>
+  </main>
+</body>
+</html>
