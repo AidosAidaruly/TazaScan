@@ -10,6 +10,7 @@ TAZA-13 prepares the annotation infrastructure for the diploma *Development of a
 | `fixtures/` | Synthetic validator inputs and a worked source-manifest template. Every fixture is ineligible for experiments. |
 | `curated/`, `splits/`, `results/` | Guidelines for future reviewed releases, grouped splits, and run records |
 | `scripts/` | Offline JSONL validation and tests |
+| [Local annotation tool](tool/README.md) | Browser-based source entry, exact evidence selection, private drafts, blind review, validation, and JSONL export |
 | [Annotation guidelines](annotation-guidelines.md) | Label decisions, evidence conventions, and human workflow |
 | [Evaluation methodology](../allergen-evaluation-methodology.md) | The provisional experiment and reporting protocol |
 
@@ -42,3 +43,5 @@ Before using a real label for demonstrations, rule work, or tuning, add its know
 ## Start the pilot only after approval
 
 Select one cleared or privately accessible package with a legible ingredient panel and warning area. Assign temporary research IDs and create the source entry before transcription. Validate the saved draft in `working` mode using the private manifest. Apply the [human annotation workflow](annotation-guidelines.md#human-annotation-workflow) before marking the record reviewed. Keep pilot records in development or outside the eventual release. No real samples have been collected or annotated in this workspace.
+
+Practice with synthetic fixtures before starting the pilot. From the repository root, run `node docs/diploma/allergen-dataset/tool/server.mjs --demo` and open `http://127.0.0.1:4313`. For approved pilot work, create a separate access-controlled directory outside Git and pass it to `--workspace`. The tool records assessments and review history locally, validates working JSONL, and keeps pilot splits unassigned. [Setup and annotation workflow](tool/README.md)
