@@ -1,0 +1,891 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:tazascan:allergen-dataset:record:1",
+  "title": "TazaScan allergen research record v1",
+  "description": "One JSONL record per captured input revision. Source and exposure JSONL rows use the named definitions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "dataset_version",
+    "annotation_guideline_version",
+    "taxonomy_version",
+    "record_kind",
+    "sample_id",
+    "group_id",
+    "split",
+    "stratum",
+    "product",
+    "provenance",
+    "input",
+    "quality",
+    "ground_truth",
+    "annotation"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "dataset_version": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+        },
+        {
+          "const": "example-only"
+        }
+      ]
+    },
+    "annotation_guideline_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "taxonomy_version": {
+      "const": "eaeu-allergens-v1"
+    },
+    "record_kind": {
+      "enum": [
+        "research",
+        "illustrative"
+      ]
+    },
+    "sample_id": {
+      "$ref": "#/definitions/id"
+    },
+    "group_id": {
+      "$ref": "#/definitions/id"
+    },
+    "split": {
+      "enum": [
+        null,
+        "development",
+        "validation",
+        "test"
+      ]
+    },
+    "stratum": {
+      "enum": [
+        "core",
+        "challenge"
+      ]
+    },
+    "product": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "barcode"
+      ],
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/productId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "barcode": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/barcode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primary_source_id",
+        "representation_source_ids"
+      ],
+      "properties": {
+        "primary_source_id": {
+          "$ref": "#/definitions/id"
+        },
+        "representation_source_ids": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ingredientsTextOriginal",
+            "ingredientsTextRu",
+            "ingredients"
+          ],
+          "properties": {
+            "ingredientsTextOriginal": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "ingredientsTextRu": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "ingredients": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ingredientsTextOriginal",
+        "ingredientsTextOriginalLanguage",
+        "ingredientsTextRu",
+        "ingredients",
+        "reviewed_language",
+        "representation_languages"
+      ],
+      "properties": {
+        "ingredientsTextOriginal": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ingredientsTextOriginalLanguage": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ingredientsTextRu": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ingredients": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "reviewed_language": {
+          "$ref": "#/definitions/language"
+        },
+        "representation_languages": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ingredientsTextOriginal",
+            "ingredientsTextRu",
+            "ingredients"
+          ],
+          "properties": {
+            "ingredientsTextOriginal": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/language"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "ingredientsTextRu": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/language"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "ingredients": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/language"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "ingredients",
+        "warnings",
+        "source_conflict",
+        "notes"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "assessable",
+            "partial",
+            "insufficient_data"
+          ]
+        },
+        "ingredients": {
+          "$ref": "#/definitions/completeness"
+        },
+        "warnings": {
+          "$ref": "#/definitions/completeness"
+        },
+        "source_conflict": {
+          "enum": [
+            "none",
+            "unverified",
+            "confirmed"
+          ]
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      }
+    },
+    "ground_truth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "default_assessment",
+        "assessments",
+        "findings",
+        "absence_claims",
+        "uncertainties"
+      ],
+      "properties": {
+        "default_assessment": {
+          "enum": [
+            "absent_in_text",
+            "uncertain",
+            "not_assessable"
+          ]
+        },
+        "assessments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "category_id",
+              "statement",
+              "status"
+            ],
+            "properties": {
+              "category_id": {
+                "$ref": "#/definitions/category"
+              },
+              "statement": {
+                "$ref": "#/definitions/statement"
+              },
+              "status": {
+                "$ref": "#/definitions/assessment"
+              }
+            }
+          }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/finding"
+          }
+        },
+        "absence_claims": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "category_id",
+              "evidence"
+            ],
+            "properties": {
+              "category_id": {
+                "$ref": "#/definitions/category"
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/evidence"
+                },
+                "minItems": 1
+              }
+            }
+          }
+        },
+        "uncertainties": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "category_id",
+              "reason",
+              "evidence"
+            ],
+            "properties": {
+              "category_id": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/category"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/evidence"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "annotation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "passes",
+        "adjudication",
+        "notes"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "draft",
+            "annotated",
+            "reviewed",
+            "adjudicated",
+            "example_only"
+          ]
+        },
+        "passes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "reviewer_id",
+              "kind",
+              "date"
+            ],
+            "properties": {
+              "reviewer_id": {
+                "type": "string",
+                "pattern": "^(?:ann|rev)-[0-9]{2,}$"
+              },
+              "kind": {
+                "enum": [
+                  "first",
+                  "second",
+                  "independent"
+                ]
+              },
+              "date": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        },
+        "adjudication": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "reviewer_id",
+                "date",
+                "decision"
+              ],
+              "properties": {
+                "reviewer_id": {
+                  "type": "string",
+                  "pattern": "^(?:ann|rev)-[0-9]{2,}$"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "decision": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._:-]{0,127}$"
+    },
+    "barcode": {
+      "type": "string",
+      "pattern": "^(?:[0-9]{8}|[0-9]{12,14})$"
+    },
+    "productId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._:-]{0,127}$"
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$",
+      "description": "Human-reviewed language tag. Use mul for multiple languages and und for undetermined."
+    },
+    "representation": {
+      "enum": [
+        "ingredientsTextOriginal",
+        "ingredientsTextRu",
+        "ingredients"
+      ]
+    },
+    "category": {
+      "enum": [
+        "milk",
+        "soy",
+        "egg",
+        "gluten_cereals",
+        "peanut"
+      ]
+    },
+    "statement": {
+      "enum": [
+        "direct",
+        "precautionary",
+        "ambiguous"
+      ]
+    },
+    "assessment": {
+      "enum": [
+        "present",
+        "absent_in_text",
+        "uncertain",
+        "not_assessable"
+      ]
+    },
+    "completeness": {
+      "enum": [
+        "complete",
+        "partial",
+        "missing",
+        "unknown"
+      ]
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "start",
+        "end",
+        "role",
+        "quote"
+      ],
+      "properties": {
+        "field": {
+          "$ref": "#/definitions/representation"
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "role": {
+          "enum": [
+            "mention",
+            "qualifier",
+            "context"
+          ]
+        },
+        "quote": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "category_id",
+        "statement",
+        "scope",
+        "evidence"
+      ],
+      "properties": {
+        "category_id": {
+          "$ref": "#/definitions/category"
+        },
+        "statement": {
+          "$ref": "#/definitions/statement"
+        },
+        "scope": {
+          "enum": [
+            "accepted",
+            "representation_only"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/evidence"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "kind",
+        "locator",
+        "url",
+        "barcode",
+        "market",
+        "package_variant",
+        "captured_on",
+        "source_revision",
+        "representation",
+        "origin",
+        "original_language",
+        "completeness",
+        "rights"
+      ],
+      "properties": {
+        "source_id": {
+          "$ref": "#/definitions/id"
+        },
+        "kind": {
+          "enum": [
+            "open_food_facts",
+            "manufacturer",
+            "physical_label",
+            "tazascan",
+            "other_approved",
+            "illustrative"
+          ]
+        },
+        "locator": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https?://"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "barcode": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/barcode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "market": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "package_variant": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "captured_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "source_revision": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "representation": {
+          "enum": [
+            "ingredientsTextOriginal",
+            "ingredientsTextRu",
+            "ingredients",
+            "no_ingredient_text"
+          ]
+        },
+        "origin": {
+          "enum": [
+            "label",
+            "source_provided",
+            "transcription",
+            "legacy_array",
+            "unavailable",
+            "synthetic"
+          ]
+        },
+        "original_language": {
+          "$ref": "#/definitions/language"
+        },
+        "completeness": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ingredients",
+            "warnings"
+          ],
+          "properties": {
+            "ingredients": {
+              "$ref": "#/definitions/completeness"
+            },
+            "warnings": {
+              "$ref": "#/definitions/completeness"
+            }
+          }
+        },
+        "rights": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "basis",
+            "attribution"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "redistributable",
+                "restricted",
+                "pending",
+                "illustrative_only"
+              ]
+            },
+            "basis": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "attribution": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "exposure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exposure_id",
+        "status",
+        "kind",
+        "description",
+        "provenance",
+        "barcodes",
+        "product_ids",
+        "source_ids",
+        "group_ids",
+        "ingredients_texts",
+        "ingredient_arrays",
+        "notes"
+      ],
+      "properties": {
+        "exposure_id": {
+          "$ref": "#/definitions/id"
+        },
+        "status": {
+          "enum": [
+            "verified",
+            "candidate"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "product",
+            "fixture_suite",
+            "methodology_example"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "provenance": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "minItems": 1
+        },
+        "barcodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/barcode"
+          },
+          "uniqueItems": true
+        },
+        "product_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/productId"
+          },
+          "uniqueItems": true
+        },
+        "source_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/id"
+          },
+          "uniqueItems": true
+        },
+        "group_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/id"
+          },
+          "uniqueItems": true
+        },
+        "ingredients_texts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "uniqueItems": true
+        },
+        "ingredient_arrays": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "uniqueItems": true
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

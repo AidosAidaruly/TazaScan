@@ -1,0 +1,12 @@
+# Grouped split specification
+
+The provisional allocation is 60% development, 15% validation, and 25% final test. At 360 records these targets are 216, 54, and 90. Whole groups can move the final proportions. No final assignments have been generated.
+
+1. Identify related captures by product UUID, GTIN, source identifier, market variant, packaging and label revision, and existing canonical product family. Keep parallel labels, translations, repeated images, and repeated captures in the same group. A changed recipe stays a separate sample under the same group where appropriate.
+2. Compare exact original text or ordered array vectors. The validator also checks conservative normalized identity using NFC, lowercase, and whitespace collapse. Inspect possible near-duplicates across representations by comparing packaging, names, ingredients, quantities, and warning clauses. Use reviewed similarities to connect groups. Simple ingredient lists may match across genuinely different products. For this evaluation keep exact matches grouped to prevent memorization.
+3. Merge connected matches into a stable group ID and record the links. Screen every group against both the checked-in and any private exposure registers. Quarantine unresolved candidates from final testing. Expand register entries based on their cited fixture sources. Inline fingerprints cover only the registered examples.
+4. Once real annotations are reviewed, choose a fixed, documented seed and a group-level allocation procedure. Balance reviewed language, category by statement, source quality, and the core or challenge distinction where feasible. Report realized counts and independent groups. Keep the pilot in development or exclude it. Never duplicate or oversample into the test set to make a quota.
+5. Validate all split files together. The validator checks sample uniqueness, exact and normalized source aliases, submitted product identities, one split per group, and registered exposure. Human grouping review remains necessary for near-duplicates, alternate source identifiers, and variant links.
+6. Freeze IDs, assigned splits, exact input and dataset checksums, group links, annotation guide and schema versions, rights decisions, and the exposure register before hybrid tuning. Store the seed, allocation version, and total support. Hold back final labels where practical. Version post-freeze corrections and retain the prior manifest for audit.
+
+Illustrative split labels in validator tests exercise integrity rules only. They are ineligible for experimental use.
