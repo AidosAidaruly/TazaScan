@@ -1,0 +1,21 @@
+# Allergen detection evaluation methodology
+
+The diploma evaluates whether a future hybrid detector improves identification of direct and precautionary textual mentions across the five implemented categories on independently annotated packaged-food composition. The provisional question concerns a paired improvement in **typed micro-F1** over the frozen rule baseline. The null hypothesis is zero or negative improvement. Any target effect or acceptable loss in precision requires agreement before opening the test set.
+
+## Inputs and comparison
+
+Freeze `rules-v2/eaeu-allergens-v1/demo-dictionary-v1` at commit `d78617b7e9e45db17858286bdcd063fa59e4c36e` as the comparison baseline. Run rules and the future hybrid on identical input snapshots and scoring masks. Compare an NLP-only method only if it produces comparable categories, statement types, and evidence. An alternative input policy or label representation needs its own declared experiment. Record detector and taxonomy versions, dataset checksums, runtime, model identity, thresholds, prompt or configuration version, selection and preprocessing policy, and failures.
+
+Source records preserve exact ingredient text and evidence. Hide detector output and computed tags during annotation. Group by product family, variants, duplicate texts, translations, and shared sources. Use validation for tuning and the frozen holdout for prespecified measurements. Keep core and challenge results distinct. Document possible pretrained exposure to public labels.
+
+## Scoring
+
+- **Primary.** Score each `(sample, category, statement)` for direct and precautionary on scorable cells in the frozen core split. Collapse repeated spans of the same tuple for classification. A wrong statement type gives a false positive and a false negative where both cells are scorable. Pool TP, FP, and FN for micro-precision, micro-recall, and micro-F1. Estimate the paired F1 difference with family-cluster resampling when independent group support permits.
+- **Secondary.** Report category, language, statement, and source-quality support. Report macro summaries with the included strata and predefined support rule. Show undefined metrics as unavailable and avoid strong claims from sparse classes. Analyze false positives and negatives by scope, negation, derivative, language, source conflict, or transcription.
+- **Evidence.** Score exact category, statement, role, source field, array index, and UTF-16 range. Report mention and qualifier accuracy separately. Record bad offsets and invalid or fabricated quotations. Score qualifier-to-mention linkage only when the output exposes enough information to establish it. Optional overlap scoring can help diagnose boundary differences.
+- **Ambiguity and missing text.** Keep adjudicated ambiguous events, false confirmation of ambiguous wording, and insufficient-data recognition as separate outcomes. Exclude uncertain and unassessable cells from the primary score with visible denominators. Count clear positives missed during abstention as false negatives. A `needs_review` result may still contain valid findings.
+- **Coverage and failures.** Report coverage, uncertainty and abstention rates, and operational failures on all attempted inputs. The end-to-end comparison treats an operational failure as no returned findings and reports it separately. Also compare the common successful subset. A rules-only fallback is a failed hybrid run.
+
+Version the annotation guide, source manifest, rights decisions, dataset schema, and split manifest. Publish subgroup sizes, exclusions, group counts, and relevant uncertainty. Public sources can bias the sample by product family, language, and package market. Provisional priorities include Kazakh review, hard-case support, and independent holdout custody.
+
+Flutter, API, and rule regression tests verify software behavior. The independent corpus and held-out comparisons are needed to estimate detection accuracy. Clinical safety remains outside the scope of an ingredient-text benchmark. This stage implements validation infrastructure and calculates no experimental metrics. [Dataset workspace](allergen-dataset/README.md) · [Domain design](allergen-domain-design.md)
