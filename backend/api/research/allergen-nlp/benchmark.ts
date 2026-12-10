@@ -72,8 +72,11 @@ export async function runBenchmark(fixtures: readonly Fixture[], adapter: ModelA
   const results: CaseResult[] = [];
   let cold = true;
   let timedOut = false;
+  let candidateEnumerationMs = 0;
   for (const fixture of fixtures) {
+    const enumerationStart = profile ? performance.now() : 0;
     const enumeration = enumerateCandidates(fixture.input);
+    if (profile) candidateEnumerationMs += performance.now() - enumerationStart;
     const { candidates, issues: diagnostics } = enumeration;
     const base = { id: fixture.id, candidates, findings: [], proposals: [], diagnostics, rejectedPredictions: 0, inference: null };
     if (!candidates.length) {
@@ -160,6 +163,7 @@ export async function runBenchmark(fixtures: readonly Fixture[], adapter: ModelA
     performance: profile ? {
       coldMs: results.find(result => result.inference?.phase === 'cold')?.inference?.milliseconds ?? null,
       warmMs: distribution(results.flatMap(result => result.inference?.phase === 'warm' ? [result.inference.milliseconds] : [])),
+      candidateEnumerationMs,
       processPeakRssKiB: process.resourceUsage().maxRSS,
     } : null,
     results,
