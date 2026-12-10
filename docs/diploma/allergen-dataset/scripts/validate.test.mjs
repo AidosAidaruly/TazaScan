@@ -47,6 +47,20 @@ function releaseCase(index = 0) {
   return { record, manifest };
 }
 
+function manufacturerDisclosure({ warnings = 'unknown', sourceConflict = 'none' } = {}) {
+  const { record, manifest } = releaseCase();
+  record.value.split = null;
+  Object.assign(record.value.quality, { status: 'partial', warnings, source_conflict: sourceConflict });
+  record.value.ground_truth.default_assessment = 'not_assessable';
+  Object.assign(manifest[0].value, {
+    kind: 'manufacturer', origin: 'source_provided',
+    completeness: { ingredients: 'complete', warnings },
+  });
+  return { record, manifest };
+}
+
+const negative = statement => ({ category_id: 'peanut', statement, status: 'absent_in_text' });
+
 test('all valid illustrative records pass with the checked-in exposure register', () => {
   assert.equal(valid.length, 8);
   assert.deepEqual(check(), []);
@@ -133,6 +147,41 @@ test('a missing warning panel cannot support a precautionary negative', () => {
     });
   });
   assert.ok(codes(check([record])).includes('unsupported_negative'));
+});
+
+test('a complete single-source ingredient disclosure supports explicit direct negatives with unknown warnings', () => {
+  const { record, manifest } = manufacturerDisclosure();
+  record.value.ground_truth.assessments.push(negative('direct'));
+  assert.deepEqual(check([record], { sources: manifest, mode: 'working' }), []);
+});
+
+test('unknown warnings reject precautionary and ambiguous negatives without rejecting the direct negative', () => {
+  const { record, manifest } = manufacturerDisclosure();
+  record.value.ground_truth.assessments.push(negative('direct'), negative('precautionary'), negative('ambiguous'));
+  assert.deepEqual(check([record], { sources: manifest, mode: 'working' }), ['precautionary', 'ambiguous'].map(statement => ({
+    origin: record.origin, code: 'unsupported_negative', at: `/ground_truth/assessments (peanut/${statement})`,
+  })));
+});
+
+for (const sourceConflict of ['unverified', 'confirmed']) {
+  test(`${sourceConflict} source conflict blocks explicit negatives even with complete sections`, () => {
+    const { record, manifest } = manufacturerDisclosure({ warnings: 'complete', sourceConflict });
+    const statements = ['direct', 'precautionary', 'ambiguous'];
+    record.value.ground_truth.assessments.push(...statements.map(negative));
+    assert.deepEqual(check([record], { sources: manifest, mode: 'working' }), statements.map(statement => ({
+      origin: record.origin, code: 'unsupported_negative', at: `/ground_truth/assessments (peanut/${statement})`,
+    })));
+  });
+}
+
+test('exact evidence supports a positive assessment when ingredients are partial and warnings are unknown', () => {
+  const { record, manifest } = manufacturerDisclosure();
+  record.value.quality.ingredients = 'partial';
+  manifest[0].value.completeness.ingredients = 'partial';
+  const options = { sources: manifest, mode: 'working' };
+  assert.deepEqual(check([record], options), []);
+  record.value.ground_truth.findings = [];
+  assert.deepEqual(codes(check([record], options)), ['contradictory_assessment']);
 });
 
 test('a present assessment requires an accepted finding', () => {
@@ -235,6 +284,24 @@ test('exposure sources can be supplemented with private source IDs', () => {
     source_ids: [record.value.provenance.primary_source_id],
   });
   assert.ok(codes(check([record], { exposure: [...exposure, extra] })).includes('exposed_test_group'));
+});
+
+test('private AI-assisted exposure excludes the linked source and its family from test release', () => {
+  const [assisted, relative, unrelated] = [0, 4, 5].map(releaseCase);
+  relative.record.value.group_id = assisted.record.value.group_id;
+  const records = [assisted, relative, unrelated].map(entry => entry.record);
+  const options = { mode: 'release', sources: [assisted, relative, unrelated].flatMap(entry => entry.manifest) };
+  assert.deepEqual(check(records, options), []);
+  const extra = row({
+    exposure_id: 'synthetic-ai-assisted-training', status: 'verified', kind: 'product',
+    description: 'Synthetic AI-assisted training exposure', provenance: ['Fixture-only training session'],
+    barcodes: [], product_ids: [], ingredients_texts: [], ingredient_arrays: [], notes: null,
+    source_ids: [assisted.record.value.provenance.primary_source_id], group_ids: [],
+  }, 'private exposure example');
+  const result = check(records, { ...options, exposure: [...exposure, extra] });
+  assert.deepEqual(result, [assisted, relative].map(entry => ({
+    origin: entry.record.origin, code: 'exposed_test_group', at: '/split',
+  })));
 });
 
 test('the repository registers all six live products and does not claim family IDs', () => {
