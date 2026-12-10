@@ -42,24 +42,15 @@ Independent terminology references for the synthetic labels are [TR CU 022/2011,
 - Profiling times the first adapter call as cold and subsequent calls as warm, including rejected or failed attempts that reached the adapter. Adapter initialization is included only if it happens inside the first call. Peak RSS is a process-wide lifetime measurement in KiB. Run each real configuration in a fresh process and report any additional child-process memory separately.
 - Keep the [existing primary experimental endpoint](../../../../docs/diploma/allergen-evaluation-methodology.md) frozen. The independent experiment requires approved source snapshots, identical reviewed masks, family-disjoint data, and a rules-versus-hybrid comparison. The synthetic runner cannot supply that comparison. Neither its fixture-level scores nor stub timing are experimental measurements.
 
-## Next real-model comparison after approval
+## E5 feasibility and remaining candidates
+
+The [E5 feasibility report and reproduction procedure](e5-feasibility.md) cover the first real-model run. The adapter is opt-in and uses a verified local artifact and a separate Windows CPU process. The standard test commands still run offline without installing the optional E5 runtime.
 
 | Candidate | Artifact and runtime to investigate |
 | --- | --- |
-| E5 | [intfloat/multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) with a pinned tokenizer and [the Xenova int8 ONNX export](https://huggingface.co/Xenova/multilingual-e5-small/tree/main/onnx), checked against its reference weights. |
+| E5 | [Pinned Xenova int8 ONNX export](https://huggingface.co/Xenova/multilingual-e5-small/tree/761b726dd34fb83930e26aab4e9ac3899aa1fa78/onnx), evaluated against the lexical control on synthetic fixtures. |
 | mDeBERTa | [mDeBERTa-v3-base-mnli-xnli](https://huggingface.co/MoritzLaurer/mDeBERTa-v3-base-mnli-xnli). Verify tokenizer, class-index mapping and ONNX export parity for this checkpoint. |
 | MiniLM | [multilingual-MiniLMv2-L6-mnli-xnli](https://huggingface.co/MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli). Check the same NLI template and class mapping as mDeBERTa before comparing. |
 | Qwen | [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B), with the [Q4_K_M conversion at `daeb8e2`](https://huggingface.co/ggml-org/Qwen3-1.7B-GGUF/blob/daeb8e2d528a760970442092f6bf1e55c3b659eb/Qwen3-1.7B-Q4_K_M.gguf) as an option. Pin a [llama.cpp Windows CPU build](https://github.com/ggml-org/llama.cpp/releases), verify the license and chat template, and limit output to candidate IDs. |
 
-Start the CPU compatibility check on Node 24 with [Transformers.js 4.0.0](https://github.com/huggingface/transformers.js/releases/tag/4.0.0) or investigate a direct [ONNX Runtime 1.32.0](https://github.com/microsoft/onnxruntime/releases/tag/v1.32.0) adapter. These are research candidates. Verify the Node binding, ABI, tokenizer, and actual dependency versions before pinning an environment. Do not assume the two versions form a compatible dependency pair. Check checksums and terms before acquiring model artifacts. Pin runtime versions and keep ordinary CI model-free.
-
-Proposed command shape **after real adapters and local artifact registration are implemented**. The current CLI accepts only `lexical` and `stub`.
-
-```powershell
-npm run --silent benchmark:nlp -- --adapter e5-small --profile --summary
-npm run --silent benchmark:nlp -- --adapter mdeberta-nli --profile --summary
-npm run --silent benchmark:nlp -- --adapter minilm-nli --profile --summary
-npm run --silent benchmark:nlp -- --adapter qwen3-1.7b --profile --summary
-```
-
-Compare candidate recovery, new false positives, qualifier scope, and abstention by language on approved development data before choosing a model. All four artifacts remain untested in this stage. Keep scores on their native scales and compare the final decisions and their verified evidence.
+The next NLI comparison should confirm its artifact, license, tokenization, class mapping, and runtime independently. Compare candidate recovery, new false positives, qualifier scope, and abstention by language on approved development data before choosing a model. Keep scores on their native scales and compare final decisions and their verified evidence.
