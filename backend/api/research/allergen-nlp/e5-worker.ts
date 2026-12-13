@@ -1,11 +1,9 @@
-import { createHash } from 'node:crypto';
-import { createReadStream } from 'node:fs';
-import { readFile, stat } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { e5Artifact, e5Runtime, meanPool } from './e5';
 import type { E5Reply } from './e5-process';
+import { readModelJson, verifyModelFile, verifyRuntimeVersions } from './model-artifacts';
 
 type Tokenizer = {
   encode(text: string): { ids: number[]; attention_mask: number[] };
@@ -22,31 +20,19 @@ type Ort = {
   }): Promise<Session> };
 };
 
-async function verifyFile(path: string, expected: { bytes: number; sha256: string }) {
-  if ((await stat(path)).size !== expected.bytes) throw new Error('E5 artifact has unexpected size: ' + path);
-  const hash = createHash('sha256');
-  for await (const block of createReadStream(path)) hash.update(block as Buffer);
-  if (hash.digest('hex') !== expected.sha256) throw new Error('E5 artifact has unexpected SHA-256: ' + path);
-}
-
-const readJson = async (path: string) => JSON.parse(await readFile(path, 'utf8')) as unknown;
-
 async function initialize(artifactDir: string, runtimeDir: string) {
   const started = performance.now();
   for (const [name, metadata] of Object.entries(e5Artifact.files)) {
-    await verifyFile(join(artifactDir, name), metadata);
+    await verifyModelFile(join(artifactDir, name), metadata);
   }
   const verified = performance.now();
   const load = createRequire(resolve(runtimeDir, 'package.json'));
-  for (const [name, expected] of [['@huggingface/tokenizers', e5Runtime.tokenizer], ['onnxruntime-node', e5Runtime.onnxruntime]] as const) {
-    const { version } = await readJson(join(runtimeDir, 'node_modules', name, 'package.json')) as { version: string };
-    if (version !== expected) throw new Error('Unexpected runtime version for ' + name);
-  }
+  await verifyRuntimeVersions(runtimeDir, { '@huggingface/tokenizers': e5Runtime.tokenizer, 'onnxruntime-node': e5Runtime.onnxruntime });
   const { Tokenizer: LocalTokenizer } = load('@huggingface/tokenizers') as {
     Tokenizer: new (config: unknown, settings: unknown) => Tokenizer;
   };
   const tokenizer = new LocalTokenizer(
-    await readJson(join(artifactDir, 'tokenizer.json')), await readJson(join(artifactDir, 'tokenizer_config.json')),
+    await readModelJson(join(artifactDir, 'tokenizer.json')), await readModelJson(join(artifactDir, 'tokenizer_config.json')),
   );
   const tokenizerLoaded = performance.now();
   const ort = load('onnxruntime-node') as Ort;

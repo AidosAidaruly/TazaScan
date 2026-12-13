@@ -46,10 +46,12 @@ Independent terminology references for the synthetic labels are [TR CU 022/2011,
 
 The [E5 feasibility report and reproduction procedure](e5-feasibility.md) cover the first real-model run. The adapter is opt-in and uses a verified local artifact and a separate Windows CPU process. The standard test commands still run offline without installing the optional E5 runtime.
 
+The [mDeBERTa NLI feasibility report](mdeberta-feasibility.md) covers the second model, with separate category-only and context-conditioned runs of `--adapter mdeberta-nli`. It reuses the isolated runtime and subprocess deadline handling while using the pinned mDeBERTa pair tokenizer and NLI logits.
+
 | Candidate | Artifact and runtime to investigate |
 | --- | --- |
 | E5 | [Pinned Xenova int8 ONNX export](https://huggingface.co/Xenova/multilingual-e5-small/tree/761b726dd34fb83930e26aab4e9ac3899aa1fa78/onnx), evaluated against the lexical control on synthetic fixtures. |
-| mDeBERTa | [mDeBERTa-v3-base-mnli-xnli](https://huggingface.co/MoritzLaurer/mDeBERTa-v3-base-mnli-xnli). Verify tokenizer, class-index mapping and ONNX export parity for this checkpoint. |
+| mDeBERTa | [Pinned mDeBERTa-v3-base-mnli-xnli quantized ONNX](https://huggingface.co/MoritzLaurer/mDeBERTa-v3-base-mnli-xnli/tree/8adb042d524ecd5c26d3e3ba0e3fbcf7e2d0864c/onnx), benchmarked with tokenizer and label mapping checks. |
 | MiniLM | [multilingual-MiniLMv2-L6-mnli-xnli](https://huggingface.co/MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli). Check the same NLI template and class mapping as mDeBERTa before comparing. |
 | Qwen | [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B), with the [Q4_K_M conversion at `daeb8e2`](https://huggingface.co/ggml-org/Qwen3-1.7B-GGUF/blob/daeb8e2d528a760970442092f6bf1e55c3b659eb/Qwen3-1.7B-Q4_K_M.gguf) as an option. Pin a [llama.cpp Windows CPU build](https://github.com/ggml-org/llama.cpp/releases), verify the license and chat template, and limit output to candidate IDs. |
 
