@@ -23,7 +23,7 @@ export const adapterMetadata = z.strictObject({
 export const adapterResponse = z.discriminatedUnion('status', [
   z.strictObject({ status: z.literal('ok'), predictions: z.array(prediction).max(2_560) }),
   z.strictObject({ status: z.literal('abstained') }),
-  z.strictObject({ status: z.literal('failed'), reason: z.enum(['unavailable', 'inference']) }),
+  z.strictObject({ status: z.literal('failed'), reason: z.enum(['unavailable', 'inference', 'invalid_response', 'timeout']) }),
 ]);
 
 // Small, independent exact-match control. The production vocabulary is intentionally outside this experiment.
