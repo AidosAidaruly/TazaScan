@@ -194,7 +194,7 @@ function metrics({ tp, fp, fn }: Counts) {
   return { tp, fp, fn, precision: fraction(tp, tp + fp), recall: fraction(tp, tp + fn), f1: fraction(2 * tp, 2 * tp + fp + fn) };
 }
 
-function summarize(fixtures: readonly Fixture[], results: readonly CaseResult[]) {
+export function summarize(fixtures: readonly Fixture[], results: readonly CaseResult[]) {
   const typed = zero();
   const category = zero();
   const perStatement = { direct: zero(), precautionary: zero(), ambiguous: zero() };
