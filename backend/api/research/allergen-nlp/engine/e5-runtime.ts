@@ -7,14 +7,17 @@ import { RuntimeFault } from './lifecycle';
 
 export function createLocalE5Runtime(paths: { artifactDir: string; runtimeDir: string }): SemanticRuntime & {
   workerPid(): number | undefined;
+  embeddingCalls(): number;
 } {
   const artifactDir = resolve(paths.artifactDir);
   const runtimeDir = resolve(paths.runtimeDir);
   let worker: ReturnType<typeof startE5Process> | undefined;
   let closed = false;
   let badPayload = false;
+  let embeddingCalls = 0;
   const adapter = createE5Adapter(async (texts, signal) => {
     if (!worker) throw new RuntimeFault('model_unavailable');
+    embeddingCalls++;
     const vectors = await worker.embed(texts, signal);
     if (!Array.isArray(vectors) || vectors.length !== texts.length || vectors.some(vector => {
       if (vector?.length !== e5Artifact.dimensions) return true;
@@ -63,6 +66,7 @@ export function createLocalE5Runtime(paths: { artifactDir: string; runtimeDir: s
     failure,
     peakRssKiB: () => worker?.peakRssKiB ?? null,
     workerPid: () => worker?.workerPid,
+    embeddingCalls: () => embeddingCalls,
     async close() {
       closed = true;
       worker?.close();

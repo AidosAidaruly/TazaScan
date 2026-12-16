@@ -3,7 +3,9 @@ import { mapIngredientEvidence, preprocessIngredientSource } from '../../src/all
 import type { AllergenAnalysisInput } from '../../src/allergens/types';
 import { inspectClause, inspectPhrase } from './scope';
 import type { Range, ScopeRange } from './scope';
-import type { Candidate, Scope } from './contracts';
+import type { Candidate, Scope, Span } from './contracts';
+
+export type CandidatePhrase = { span: Span; normalizedText: string };
 
 export const candidateLimits = {
   sourceLength: 10_000,
@@ -55,7 +57,8 @@ export function withinSourceLimits(input: AllergenAnalysisInput): boolean {
     rawSources.reduce((size, source) => size + (source?.length ?? 0), 0) <= candidateLimits.totalSourceLength;
 }
 
-export function enumerateCandidates(input: AllergenAnalysisInput, selected?: ReturnType<typeof selectIngredientSources>) {
+export function enumerateCandidates(input: AllergenAnalysisInput, selected?: ReturnType<typeof selectIngredientSources>,
+  phrases?: Map<string, CandidatePhrase>) {
   const candidates: Candidate[] = [];
   const seen = new Set<string>();
   const issues = new Set<string>();
@@ -117,7 +120,8 @@ export function enumerateCandidates(input: AllergenAnalysisInput, selected?: Ret
           }
           // A parent span can include a nested qualifier or negation. Retain it for
           // diagnostics and score its independently scoped fragments for findings.
-          add(phrase, nested.length ? { kind: 'unclear' } : scope);
+          const phraseContext = nested.length ? undefined : phrase;
+          add(phrase, nested.length ? { kind: 'unclear' } : scope, phraseContext);
           // Substring windows stay inside one ingredient fragment and outside nested brackets.
           let cursor = phrase.start;
           for (const block of [...nested, { start: phrase.end, end: phrase.end }]) {
@@ -130,7 +134,7 @@ export function enumerateCandidates(input: AllergenAnalysisInput, selected?: Ret
                 const previous = tokens[last - 1];
                 if (last > first && previous &&
                     !/^\s+$/u.test(text.slice(fragment.start + previous.index + previous[0].length, fragment.start + item.index))) break;
-                add({ start, end: fragment.start + item.index + item[0].length }, scope);
+                add({ start, end: fragment.start + item.index + item[0].length }, scope, phraseContext);
               }
             }
             if (block.end > block.start) {
@@ -146,7 +150,7 @@ export function enumerateCandidates(input: AllergenAnalysisInput, selected?: Ret
         }
       }
 
-      function add(range: Range, definition: ScopeRange) {
+      function add(range: Range, definition: ScopeRange, phrase?: Range) {
         if (candidates.length >= candidateLimits.candidates) {
           issues.add('candidate_limit');
           return;
@@ -172,6 +176,10 @@ export function enumerateCandidates(input: AllergenAnalysisInput, selected?: Ret
         }
         seen.add(id);
         candidates.push({ id, span, context, normalizedText, languageHint: source.languageHint, scope });
+        if (phrases && phrase && phrase.end - phrase.start <= candidateLimits.spanLength) {
+          const mapped = mapIngredientEvidence(prepared, phrase.start, phrase.end);
+          if (mapped) phrases.set(id, { span: mapped, normalizedText: text.slice(phrase.start, phrase.end) });
+        }
       }
     }
   }

@@ -1,7 +1,6 @@
 import { performance } from 'node:perf_hooks';
 import { z } from 'zod';
 import { selectIngredientSources } from '../../../src/allergens/ingredient-source';
-import { adapterResponse } from '../adapters';
 import { candidateLimits, enumerateCandidates, withinSourceLimits } from '../candidates';
 import { categories } from '../contracts';
 import type { Span } from '../contracts';
@@ -9,8 +8,11 @@ import { verifySpan } from '../evidence';
 import { engineVersion, modelIdentity } from './contracts';
 import type { CandidateScope, EngineDiagnostics, SemanticAnalysisRequest, SemanticAnalysisResult, SemanticCandidate,
   SemanticOutcome, SemanticProposal, SemanticRuntime } from './contracts';
-import { RuntimeFault, RuntimeSession } from './lifecycle';
+import { RuntimeSession } from './lifecycle';
 import type { RuntimeLimits } from './lifecycle';
+import { rankE5Candidates } from './rankings';
+
+export const contextCandidateLimit = 32;
 
 const inputShape = z.strictObject({
   productId: z.string().max(256).refine(value => value.trim().length > 0),
@@ -29,6 +31,15 @@ export function createExperimentalNlpEngine(runtime: SemanticRuntime, limits?: P
     initialize: () => session.initialize(),
     readiness: () => session.readiness(),
     shutdown: () => session.shutdown(),
+    rankContexts(candidates: readonly SemanticCandidate[], signal?: AbortSignal) {
+      if (!candidates.length || candidates.length > contextCandidateLimit) throw new RangeError('Invalid context candidate count');
+      if (new Set(candidates.map(candidate => candidate.id)).size !== candidates.length ||
+          candidates.some(candidate => !candidate.normalizedText || candidate.normalizedText.length > candidateLimits.spanLength)) {
+        throw new RangeError('Invalid bounded context candidates');
+      }
+      const input = structuredClone(candidates);
+      return session.schedule(runtimeSignal => rankE5Candidates(runtime, input, runtimeSignal), signal);
+    },
     async analyzeIngredients({ input, signal }: SemanticAnalysisRequest): Promise<SemanticAnalysisResult> {
       const entered = performance.now();
       const diagnostics: EngineDiagnostics = {
@@ -90,46 +101,17 @@ export function createExperimentalNlpEngine(runtime: SemanticRuntime, limits?: P
       if (!eligible.size) return finish({ status: 'abstained', reason: 'no_eligible_candidates', proposals: [] });
 
       const scheduled = await session.schedule(async (runtimeSignal): Promise<Evaluated> => {
-        const response = adapterResponse.safeParse(await runtime.predict(
-          structuredClone([...eligible.values()].map(item => item.candidate)), runtimeSignal));
-        const invalid = () => {
-          diagnostics.rejected.invalid_model_response++;
-          throw new RuntimeFault('invalid_model_response');
-        };
-        runtimeSignal.throwIfAborted();
-        if (!response.success) return invalid();
-        if (response.data.status === 'failed') {
-          const workerFailure = runtime.failure();
-          if (response.data.reason === 'invalid_response' || workerFailure === 'invalid_model_response') return invalid();
-          const fault = { inference: 'inference_error', timeout: 'inference_timeout', unavailable: 'model_unavailable' } as const;
-          throw new RuntimeFault(workerFailure ?? fault[response.data.reason]);
-        }
-        if (response.data.status === 'abstained') {
+        const ranked = await rankE5Candidates(runtime, [...eligible.values()].map(item => item.candidate), runtimeSignal);
+        if (ranked.status === 'abstained') {
           diagnostics.abstainedCandidates = eligible.size;
           return { status: 'abstained', reason: 'model_abstained', proposals: [] };
         }
-        if (!response.data.predictions.length) return { status: 'empty', proposals: [] };
-
-        const ranked = new Map<string, Map<string, { score: number; selected: boolean }>>();
-        for (const prediction of response.data.predictions) {
-          const { candidateId, category, score, selected, statement } = prediction;
-          if (!eligible.has(candidateId) || statement !== undefined || score === undefined || Math.abs(score) > 1 || selected === undefined) return invalid();
-          const scores = ranked.get(candidateId) ?? new Map();
-          if (scores.has(category)) return invalid();
-          scores.set(category, { score, selected });
-          ranked.set(candidateId, scores);
-        }
+        if (ranked.status !== 'ranked') return { status: 'empty', proposals: [] };
         const proposals: SemanticProposal[] = [];
         for (const [candidateId, { candidate, scope }] of eligible) {
-          const scores = ranked.get(candidateId);
-          if (!scores || scores.size !== categories.length) return invalid();
-          const selected = categories.filter(category => scores.get(category)?.selected);
-          if (selected.length > 1) return invalid();
-          const [category] = selected;
-          if (!category) continue;
-          const { score } = scores.get(category)!;
-          if (score < modelIdentity.decision.minimum || categories.some(rival => rival !== category &&
-            score - scores.get(rival)!.score < modelIdentity.decision.margin)) return invalid();
+          const selected = ranked.selected.get(candidateId);
+          if (!selected) continue;
+          const { category, score } = selected;
           proposals.push({ kind: 'semantic_proposal', reviewRequired: true, candidateId, category,
             anchor: candidate.span, scope, score: { kind: modelIdentity.scoreKind, native: score, categoryRank: 1 },
             modelRevision: modelIdentity.revision, configurationVersion: modelIdentity.configurationVersion });
@@ -144,6 +126,7 @@ export function createExperimentalNlpEngine(runtime: SemanticRuntime, limits?: P
       diagnostics.queueWaitMs = scheduled.queueWaitMs;
       diagnostics.inferenceMs = scheduled.inferenceMs;
       if ('value' in scheduled) return finish(scheduled.value);
+      if (scheduled.failure === 'invalid_model_response') diagnostics.rejected.invalid_model_response++;
       diagnostics.acceptedProposals = 0;
       diagnostics.abstainedCandidates = 0;
       return finish({ status: 'failed', reason: scheduled.failure, proposals: [] });
