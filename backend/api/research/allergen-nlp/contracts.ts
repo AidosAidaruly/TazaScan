@@ -42,7 +42,7 @@ export type Prediction = {
 export type AdapterResponse =
   | { readonly status: 'ok'; readonly predictions: readonly Prediction[] }
   | { readonly status: 'abstained' }
-  | { readonly status: 'failed'; readonly reason: 'unavailable' | 'inference' };
+  | { readonly status: 'failed'; readonly reason: 'unavailable' | 'inference' | 'invalid_response' | 'timeout' };
 
 export interface ModelAdapter {
   readonly metadata: AdapterMetadata;

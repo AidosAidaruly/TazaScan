@@ -104,6 +104,7 @@ export async function runBenchmark(fixtures: readonly Fixture[], adapter: ModelA
       continue;
     }
     if (parsed.data.status === 'failed') {
+      timedOut = parsed.data.reason === 'timeout';
       results.push({ ...base, inference, outcome: { status: 'failed', failure: parsed.data.reason } });
       continue;
     }
