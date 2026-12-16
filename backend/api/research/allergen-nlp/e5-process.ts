@@ -15,26 +15,38 @@ export type E5Reply =
   | { kind: 'error'; message: string };
 type Ready = Extract<E5Reply, { kind: 'ready' }>;
 
-export function startE5Process(artifactDir: string, runtimeDir: string) {
-  return connectE5Process(forkModelWorker('e5-worker.ts', artifactDir, runtimeDir));
+export function startE5Process(artifactDir: string, runtimeDir: string,
+  { recordBatches = true, stderr = 'inherit' }: { recordBatches?: boolean; stderr?: 'ignore' | 'inherit' } = {}) {
+  const child = forkModelWorker('e5-worker.ts', artifactDir, runtimeDir, stderr);
+  const exited = new Promise<void>(done => child.once('close', () => done()));
+  return Object.assign(connectE5Process(child, recordBatches), { workerPid: child.pid, exited });
 }
 
-export function connectE5Process(child: ModelChild) {
+export function connectE5Process(child: ModelChild, recordBatches = true) {
   const process = connectModelProcess<E5Reply>(child, 'E5');
   const batches: E5Batch[] = [];
   return {
     batches,
     get peakRssKiB() { return process.peakRssKiB; },
     get failure() { return process.failure; },
+    get failureKind() { return process.failureKind; },
     async initialize(signal: AbortSignal): Promise<Ready> {
       const reply = await process.request({ texts: null }, signal);
-      if (reply.kind !== 'ready') throw new Error('Unexpected E5 initialization response');
+      if (reply.kind !== 'ready') {
+        const error = new Error('Unexpected E5 initialization response');
+        process.stop(error, 'invalid_response');
+        throw error;
+      }
       return reply;
     },
     async embed(texts: readonly string[], signal: AbortSignal): Promise<readonly Embedding[]> {
       const reply = await process.request({ texts }, signal);
-      if (reply.kind !== 'embedded') throw new Error('Unexpected E5 embedding response');
-      batches.push(reply.batch);
+      if (reply.kind !== 'embedded') {
+        const error = new Error('Unexpected E5 embedding response');
+        process.stop(error, 'invalid_response');
+        throw error;
+      }
+      if (recordBatches) batches.push(reply.batch);
       return reply.vectors;
     },
     close: process.close,

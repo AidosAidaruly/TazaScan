@@ -3,7 +3,10 @@ import { performance } from 'node:perf_hooks';
 import { adapterMetadata, adapterResponse } from './adapters';
 import { enumerateCandidates } from './candidates';
 import { categories, sameSpan, statements } from './contracts';
-import type { Candidate, Finding, Fixture, ModelAdapter, Prediction, Span } from './contracts';
+import type { Candidate, Finding, Fixture, ModelAdapter, Prediction } from './contracts';
+import { verifySpan } from './evidence';
+
+export { verifySpan } from './evidence';
 
 type Failure = 'timeout' | 'invalid_response' | 'unavailable' | 'inference';
 
@@ -21,18 +24,6 @@ export type CaseResult = {
   rejectedPredictions: number;
   inference: { phase: 'cold' | 'warm'; milliseconds: number } | null;
 };
-
-export function verifySpan(input: Fixture['input'], span: Span): boolean {
-  const raw = span.field === 'ingredients' ? input.ingredients[span.index] : input[span.field];
-  if (typeof raw !== 'string' || !Number.isSafeInteger(span.start) || !Number.isSafeInteger(span.end) ||
-      span.start < 0 || span.end <= span.start || span.end > raw.length ||
-      raw.slice(span.start, span.end) !== span.quote || !span.quote.isWellFormed()) return false;
-  const boundaries = graphemes.segment(raw);
-  return boundaries.containing(span.start)?.index === span.start &&
-    (span.end === raw.length || boundaries.containing(span.end)?.index === span.end);
-}
-
-const graphemes = new Intl.Segmenter('und', { granularity: 'grapheme' });
 
 async function invoke(adapter: ModelAdapter, candidates: readonly Candidate[], timeoutMs: number) {
   const controller = new AbortController();
