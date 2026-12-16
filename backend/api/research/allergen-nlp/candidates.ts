@@ -48,19 +48,20 @@ function split(text: string, range: Range, separators: string) {
   return { ranges: result.filter(({ start, end }) => start < end), balanced: balanced && stack.length === 0 };
 }
 
-export function enumerateCandidates(input: AllergenAnalysisInput) {
+export function withinSourceLimits(input: AllergenAnalysisInput): boolean {
+  if (input.ingredients.length > candidateLimits.sourceCount) return false;
+  const rawSources = [input.ingredientsTextOriginal, input.ingredientsTextRu, input.ingredientsTextTranslatedRu, ...input.ingredients];
+  return rawSources.every(source => (source?.length ?? 0) <= candidateLimits.sourceLength) &&
+    rawSources.reduce((size, source) => size + (source?.length ?? 0), 0) <= candidateLimits.totalSourceLength;
+}
+
+export function enumerateCandidates(input: AllergenAnalysisInput, selected?: ReturnType<typeof selectIngredientSources>) {
   const candidates: Candidate[] = [];
   const seen = new Set<string>();
   const issues = new Set<string>();
-  const sourceLimit = { candidates, issues: ['source_limit'], unavailable: false, sourceConflict: false };
-  if (input.ingredients.length > candidateLimits.sourceCount) return sourceLimit;
-  const rawSources = [input.ingredientsTextOriginal, input.ingredientsTextRu, input.ingredientsTextTranslatedRu, ...input.ingredients];
-  if (rawSources.some(source => (source?.length ?? 0) > candidateLimits.sourceLength) ||
-      rawSources.reduce((size, source) => size + (source?.length ?? 0), 0) > candidateLimits.totalSourceLength) {
-    return sourceLimit;
-  }
+  if (!withinSourceLimits(input)) return { candidates, issues: ['source_limit'], unavailable: false, sourceConflict: false };
 
-  const selection = selectIngredientSources(input);
+  const selection = selected ?? selectIngredientSources(input);
   if (selection.status === 'unavailable') {
     return { candidates, issues: [selection.reason], unavailable: true, sourceConflict: false };
   }

@@ -3,10 +3,10 @@ import { createReadStream } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 
-export async function verifyModelFile(path: string, expected: { bytes: number; sha256: string }) {
+export async function verifyModelFile(path: string, expected: { bytes: number; sha256: string }, signal?: AbortSignal) {
   if ((await stat(path)).size !== expected.bytes) throw new Error('Unexpected model artifact size: ' + path);
   const hash = createHash('sha256');
-  for await (const block of createReadStream(path)) hash.update(block as Buffer);
+  for await (const block of createReadStream(path, { signal })) hash.update(block as Buffer);
   if (hash.digest('hex') !== expected.sha256) throw new Error('Unexpected model artifact SHA-256: ' + path);
 }
 
