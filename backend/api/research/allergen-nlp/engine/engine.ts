@@ -14,7 +14,7 @@ import { rankE5Candidates } from './rankings';
 
 export const contextCandidateLimit = 32;
 
-const inputShape = z.strictObject({
+export const ingredientAnalysisInputShape = z.strictObject({
   productId: z.string().max(256).refine(value => value.trim().length > 0),
   ingredients: z.array(z.string()).max(candidateLimits.sourceCount),
   ingredientsTextOriginal: z.string().nullable(), ingredientsTextOriginalLanguage: z.string().max(64).nullable(),
@@ -59,7 +59,7 @@ export function createExperimentalNlpEngine(runtime: SemanticRuntime, limits?: P
       if (Array.isArray(input?.ingredients) && input.ingredients.length > candidateLimits.sourceCount) {
         return finish({ status: 'unsupported_input', reason: 'source_limit', proposals: [] });
       }
-      const request = inputShape.safeParse(input);
+      const request = ingredientAnalysisInputShape.safeParse(input);
       if (!request.success) return finish({ status: 'unsupported_input', reason: 'invalid_input', proposals: [] });
       productId = request.data.productId;
       if (!withinSourceLimits(request.data)) return finish({ status: 'unsupported_input', reason: 'source_limit', proposals: [] });
