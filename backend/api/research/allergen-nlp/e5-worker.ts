@@ -52,7 +52,7 @@ async function initialize(artifactDir: string, runtimeDir: string) {
 
 type Runtime = Awaited<ReturnType<typeof initialize>>;
 
-async function embed(runtime: Runtime, texts: readonly string[]): Promise<E5Reply> {
+async function embed(runtime: Runtime, texts: readonly string[], observeTokens?: boolean): Promise<E5Reply> {
   if (!texts.length || texts.length > e5Runtime.batchSize) throw new Error('Invalid E5 batch size');
   const started = performance.now();
   const encodings = texts.map(text => runtime.tokenizer.encode(text));
@@ -91,6 +91,12 @@ async function embed(runtime: Runtime, texts: readonly string[]): Promise<E5Repl
   return {
     kind: 'embedded', vectors,
     batch: { size: texts.length, tokens: mask.reduce((sum, value) => sum + value, 0),
+      ...(observeTokens ? { paddedWidth: width, rows: encodings.map((encoding, row) => ({
+        tokenCount: encoding.ids.length,
+        activeTokens: encoding.attention_mask.reduce((total, active) => total + active, 0),
+        attentionMask: mask.slice(row * width, (row + 1) * width),
+        pooledNorm: Math.hypot(...Array.from(vectors[row]!)),
+      })) } : {}),
       tokenizeMs: tokenized - started, inferenceMs: inferred - tokenized, poolMs: performance.now() - inferred },
   };
 }
@@ -99,14 +105,14 @@ if (!process.send) throw new Error('E5 worker requires an IPC parent');
 const [artifactDir, runtimeDir] = process.argv.slice(2);
 if (!artifactDir || !runtimeDir) throw new Error('Missing local E5 directories');
 let runtime: Runtime | undefined;
-process.on('message', async ({ texts }: { texts: string[] | null }) => {
+process.on('message', async ({ texts, observeTokens }: { texts: string[] | null; observeTokens?: boolean }) => {
   let reply: E5Reply;
   try {
     if (texts === null && !runtime) {
       runtime = await initialize(artifactDir, runtimeDir);
       reply = runtime.ready;
     } else if (runtime && texts) {
-      reply = await embed(runtime, texts);
+      reply = await embed(runtime, texts, observeTokens);
     } else throw new Error('Unexpected E5 worker request');
   } catch (error) {
     reply = { kind: 'error', message: error instanceof Error ? error.message : 'Native E5 call failed' };

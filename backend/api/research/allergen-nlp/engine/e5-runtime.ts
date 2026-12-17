@@ -1,11 +1,16 @@
 import { join, resolve } from 'node:path';
 import { createE5Adapter, e5Artifact, e5Runtime } from '../e5';
+import type { E5RankingObservation } from '../e5';
 import { startE5Process } from '../e5-process';
+import type { E5Batch } from '../e5-process';
 import { verifyModelFile, verifyRuntimeVersions } from '../model-artifacts';
 import type { OperationalFailure, SemanticRuntime } from './contracts';
 import { RuntimeFault } from './lifecycle';
 
-export function createLocalE5Runtime(paths: { artifactDir: string; runtimeDir: string }): SemanticRuntime & {
+export function createLocalE5Runtime(paths: { artifactDir: string; runtimeDir: string }, observers?: {
+  ranking?: (observation: E5RankingObservation) => void;
+  batch?: (texts: readonly string[], batch: E5Batch) => void;
+}): SemanticRuntime & {
   workerPid(): number | undefined;
   embeddingCalls(): number;
 } {
@@ -28,7 +33,7 @@ export function createLocalE5Runtime(paths: { artifactDir: string; runtimeDir: s
       throw new RuntimeFault('invalid_model_response');
     }
     return vectors;
-  }, 'initial');
+  }, 'initial', observers?.ranking);
 
   function failure(): OperationalFailure | null {
     if (badPayload || worker?.failureKind === 'invalid_response') return 'invalid_model_response';
@@ -58,7 +63,8 @@ export function createLocalE5Runtime(paths: { artifactDir: string; runtimeDir: s
       }
       signal.throwIfAborted();
       if (closed) throw new RuntimeFault('shutdown');
-      worker = startE5Process(artifactDir, runtimeDir, { recordBatches: false, stderr: 'ignore' });
+      worker = startE5Process(artifactDir, runtimeDir, { recordBatches: false, stderr: 'ignore',
+        ...(observers?.batch ? { observeBatch: observers.batch } : {}) });
       await worker.initialize(signal);
       await adapter.prepare(signal);
     },

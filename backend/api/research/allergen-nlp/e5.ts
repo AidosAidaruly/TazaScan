@@ -41,6 +41,12 @@ export const e5Policies = {
 export type E5Policy = keyof typeof e5Policies;
 export type Embedding = ArrayLike<number>;
 export type Embed = (texts: readonly string[], signal: AbortSignal) => Promise<readonly Embedding[]>;
+export type E5RankingObservation = Readonly<{
+  candidateId: string;
+  categoryScores: readonly number[];
+  confounderScores: readonly number[];
+  selectedIndex: number | undefined;
+}>;
 
 export const e5Runtime = {
   tokenizer: '0.1.3', onnxruntime: '1.24.3', provider: 'cpu', threads: 4, maxTokens: 512, batchSize: 16,
@@ -87,7 +93,8 @@ export function selectE5(scores: readonly number[], confounders: readonly number
   return best >= minimum && best > rival && best - rival >= margin ? index : undefined;
 }
 
-export function createE5Adapter(embed: Embed, policy: E5Policy = 'initial'): ModelAdapter & {
+export function createE5Adapter(embed: Embed, policy: E5Policy = 'initial',
+  observeRanking?: (observation: E5RankingObservation) => void): ModelAdapter & {
   prepare(signal: AbortSignal): Promise<void>;
 } {
   let prototypes: readonly Embedding[] | undefined;
@@ -135,10 +142,16 @@ export function createE5Adapter(embed: Embed, policy: E5Policy = 'initial'): Mod
         for (const candidate of candidates) {
           const scores = prototypes!.map(vector => cosine(byText.get(candidate.normalizedText)!, vector));
           const positive = scores.slice(0, categories.length);
-          const selected = selectE5(positive, scores.slice(categories.length), policy);
+          const confounders = scores.slice(categories.length);
+          const selected = selectE5(positive, confounders, policy);
           categories.forEach((category, index) => {
             predictions.push({ candidateId: candidate.id, category, score: positive[index]!, selected: index === selected });
           });
+          if (observeRanking) {
+            try {
+              observeRanking({ candidateId: candidate.id, categoryScores: positive, confounderScores: confounders, selectedIndex: selected });
+            } catch { /* Diagnostic observers cannot change the adapter outcome. */ }
+          }
         }
         // Unselected rankings let the shared runner report case-level abstention
         // and retain diagnostics without dropping classified candidates' IDs.
