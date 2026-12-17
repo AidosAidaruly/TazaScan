@@ -9,11 +9,14 @@ import type { SemanticRuntime } from '../engine/contracts';
 import { compareHybrid } from '../hybrid/comparative';
 import { constructPrototypes, descriptionBatch, hash, representation, selectLanguage } from './config';
 import type { Arm } from './config';
+import { collectContexts, combineScores, contextIds, prototypeIds } from '../contexts/config';
+import type { ContextId, ContextTrace } from '../contexts/config';
+import { createHybridSnapshot } from '../hybrid/snapshot';
 
 type Phase = 'prototype' | 'raw' | 'context';
 type Mode = 'record' | 'reuse' | 'repeat';
 type Vectors = readonly Embedding[];
-const embeddingHash = (vectors: Vectors) => hash(vectors.map(vector => Array.from(vector)));
+export const embeddingHash = (vectors: Vectors) => hash(vectors.map(vector => Array.from(vector)));
 type Comparison = Awaited<ReturnType<typeof compareHybrid>>;
 
 export function comparableDecisions(comparison: Comparison) {
@@ -22,8 +25,9 @@ export function comparableDecisions(comparison: Comparison) {
   }, arms: Object.values(row.arms).map(value => ({ outcome: value.outcome, findings: value.findings })), decisions: row.decisions }));
 }
 
-export function createRawBatchBank() {
-  const batches = new Map<string, { orderedTextHash: string; vectors: Vectors; vectorsHash: string }>();
+export function createRawBatchBank(shareIdenticalViews = false) {
+  const batches = new Map<string, { orderedTextHash: string; vectors: Vectors; vectorsHash: string; sharedFrom: string | null }>();
+  const byFixtureAndText = new Map<string, string>();
   let repeats = 0;
   let reused = 0;
   const mismatches = new Set<string>();
@@ -39,9 +43,14 @@ export function createRawBatchBank() {
         reused++;
         return previous!.vectors;
       }
-      const vectors = await run();
+      const signature = JSON.stringify([key.replace(/:(?:[ABC]:)?\d+$/u, ''), orderedTextHash]);
+      const sharedFrom = mode === 'record' && shareIdenticalViews ? byFixtureAndText.get(signature) : undefined;
+      const vectors = sharedFrom === undefined ? await run() : batches.get(sharedFrom)!.vectors;
       const vectorsHash = embeddingHash(vectors);
-      if (mode === 'record') batches.set(key, { orderedTextHash, vectors, vectorsHash });
+      if (mode === 'record') {
+        batches.set(key, { orderedTextHash, vectors, vectorsHash, sharedFrom: sharedFrom ?? null });
+        if (shareIdenticalViews && sharedFrom === undefined) byFixtureAndText.set(signature, key);
+      }
       else {
         repeats++;
         if (previous!.vectorsHash !== vectorsHash) mismatches.add(key);
@@ -49,19 +58,27 @@ export function createRawBatchBank() {
       return vectors;
     },
     summary: () => ({ recorded: batches.size, reused, repeats, mismatches: [...mismatches] }),
+    identities: () => Object.fromEntries([...batches].map(([key, { orderedTextHash, vectorsHash, sharedFrom }]) =>
+      [key, { orderedTextHash, vectorsHash, sharedFrom }])),
   };
 }
 
-export async function runRepresentations(fixtures: readonly Fixture[], artifactDir: string, runtimeDir: string) {
-  const bank = createRawBatchBank();
-  const manifests: { arm: Arm; mode: Mode; phase: Phase; key: string; texts: readonly string[]; batch: E5Batch }[] = [];
+export async function runRepresentations(fixtures: readonly Fixture[], artifactDir: string, runtimeDir: string,
+  { contextStudy = false } = {}) {
+  const bank = createRawBatchBank(contextStudy);
+  const manifests: { arm: Arm; mode: Mode; phase: Phase; key: string; texts: readonly string[]; batch: E5Batch; vectorHash?: string }[] = [];
   const englishTexts = descriptionBatch('en').map(formatE5Text);
   let embeddingKey = 'en-original';
   let phase: Phase = 'prototype';
   let mode: Mode = 'record';
   let arm: Arm = 'A';
+  let view: ContextId = 'A';
+  let embeddingView: Exclude<ContextId, 'D'> = 'A';
+  let observedRanks: E5RankingObservation[] | undefined;
+  let describeContext: ReturnType<typeof collectContexts> | undefined;
   let record: { id: string; language: ReturnType<typeof selectLanguage>; config: ReturnType<typeof representation>;
-    submitted: readonly Candidate[]; ranks: E5RankingObservation[]; rawBatchCount: number } | undefined;
+    submitted: readonly Candidate[]; ranks: E5RankingObservation[]; rawBatchCount: number;
+    contexts?: ContextTrace[]; componentRanks?: { anchor: E5RankingObservation[]; leaf: E5RankingObservation[] } } | undefined;
   type Trace = NonNullable<typeof record>;
   let traces: Trace[] = [];
   const rawRequests = new Map<string, { hash: string; batches: number }>();
@@ -70,15 +87,19 @@ export async function runRepresentations(fixtures: readonly Fixture[], artifactD
   let englishVectors: Vectors | undefined;
   let encoding = 0;
   const adapters = new Map<string, ReturnType<typeof createE5Adapter>>();
-  const observe = (rank: E5RankingObservation) => { if (phase === 'raw' && record) record.ranks.push(rank); };
+  const observe = (rank: E5RankingObservation) => {
+    if (phase === 'raw' && record) (observedRanks ?? record.ranks).push(rank);
+  };
 
   async function embed(texts: readonly string[], signal: AbortSignal) {
     if (!worker) throw new Error('Missing initialized E5 worker');
-    return worker.embed(texts, signal);
+    const vectors = await worker.embed(texts, signal);
+    if (contextStudy) manifests.at(-1)!.vectorHash = embeddingHash(vectors);
+    return vectors;
   }
   const embedByPhase: Embed = async (texts, signal) => {
     if (phase === 'raw' && record) {
-      embeddingKey = `${record.id}:${encoding++}`;
+      embeddingKey = contextStudy ? `${record.id}:${embeddingView}:${encoding++}` : `${record.id}:${encoding++}`;
       return bank.resolve(embeddingKey, mode, texts, () => embed(texts, signal));
     }
     if (phase === 'context') embeddingKey = record?.id ?? 'unassigned';
@@ -102,21 +123,49 @@ export async function runRepresentations(fixtures: readonly Fixture[], artifactD
       if (!record) return { status: 'failed', reason: 'invalid_response' };
       record.submitted = candidates;
       const requestHash = hash(candidates);
-      const original = rawRequests.get(record.id);
-      if (mode === 'record' ? !!original : original?.hash !== requestHash) {
+      const anchorRequest = rawRequests.get(contextStudy ? `${record.id}:A` : record.id);
+      if (!(view === 'A' && mode === 'record') && anchorRequest?.hash !== requestHash) {
         requestMismatches.add(record.id);
         return { status: 'failed', reason: 'invalid_response' };
       }
-      encoding = 0;
       const adapter = adapters.get(record.config.id) ?? baseline;
-      const response = await adapter.predict(candidates, signal);
-      record.rawBatchCount = encoding;
-      if (mode === 'record') rawRequests.set(record.id, { hash: requestHash, batches: encoding });
-      else if (encoding !== original!.batches) {
-        requestMismatches.add(record.id);
-        return { status: 'failed', reason: 'invalid_response' };
+      if (contextStudy && describeContext) record.contexts = candidates.map(describeContext);
+      const active = record;
+      async function predict(inputView: typeof embeddingView) {
+        embeddingView = inputView;
+        encoding = 0;
+        const key = contextStudy ? `${active.id}:${inputView}` : active.id;
+        const original = rawRequests.get(key);
+        const inferenceCandidates = inputView === 'A' ? candidates : candidates.map((candidate, index) => ({
+          ...candidate, normalizedText: active.contexts?.[index]?.[inputView === 'B' ? 'leaf' : 'combined'] ?? candidate.normalizedText,
+        }));
+        const response = await adapter.predict(inferenceCandidates, signal);
+        active.rawBatchCount += encoding;
+        if (response.status === 'failed') return response;
+        if (mode === 'record' && !original) rawRequests.set(key, { hash: requestHash, batches: encoding });
+        else if (!original || encoding !== original.batches) {
+          requestMismatches.add(key);
+          return { status: 'failed', reason: 'invalid_response' } as const;
+        }
+        return response;
       }
-      return response;
+      if (view !== 'D') return predict(view);
+      const anchor: E5RankingObservation[] = [];
+      const leaf: E5RankingObservation[] = [];
+      try {
+        observedRanks = anchor;
+        const a = await predict('A');
+        if (a.status !== 'ok') return a;
+        observedRanks = leaf;
+        const b = await predict('B');
+        if (b.status !== 'ok') return b;
+        active.componentRanks = { anchor, leaf };
+        const merged = combineScores(candidates, anchor, leaf);
+        active.ranks = merged.ranks;
+        return merged.response;
+      } finally {
+        observedRanks = undefined;
+      }
     },
     failure: () => worker?.failureKind === 'crash' ? 'worker_crash' :
       worker?.failureKind === 'invalid_response' ? 'invalid_model_response' :
@@ -125,14 +174,19 @@ export async function runRepresentations(fixtures: readonly Fixture[], artifactD
     async close() { worker?.close(); await worker?.exited; },
   };
   const engine = createExperimentalNlpEngine(runtime);
-  async function compare(selected: Arm, runMode: Mode) {
+  async function compare(selected: Arm, runMode: Mode, inputView: ContextId = 'A') {
     arm = selected;
     mode = runMode;
+    view = inputView;
     traces = [];
     let index = 0;
     const comparison = await compareHybrid(fixtures, async request => {
       const fixture = fixtures[index++]!;
       const language = selectLanguage(request.input);
+      if (contextStudy) {
+        const result = createHybridSnapshot(request.input);
+        describeContext = result.status === 'valid' ? collectContexts(result.snapshot) : undefined;
+      }
       record = { id: fixture.id, language, config: representation(arm, language), submitted: [], ranks: [], rawBatchCount: 0 };
       traces.push(record);
       phase = 'raw';
@@ -146,6 +200,8 @@ export async function runRepresentations(fixtures: readonly Fixture[], artifactD
   }
 
   const results: Partial<Record<Arm, Awaited<ReturnType<typeof compare>>>> = {};
+  const contextual: Partial<Record<Exclude<ContextId, 'A'>, typeof results>> = {};
+  const contextRepeats: Partial<Record<ContextId, string[]>> = {};
   const prototypeHashes: Record<string, string> = {};
   let repeatChangedFixtures: string[] | null = null;
   let alternateFailure: string | null = null;
@@ -163,7 +219,7 @@ export async function runRepresentations(fixtures: readonly Fixture[], artifactD
       try {
         const vectors = { en: originalEn, ru: await embedLanguage('ru', 'ru'), kk: await embedLanguage('kk', 'kk') };
         for (const [language, group] of Object.entries(vectors)) prototypeHashes[language] = embeddingHash(group);
-        for (const id of ['B', 'C', 'D', 'E'] as const) {
+        for (const id of contextStudy ? ['B', 'C', 'D'] as const : ['B', 'C', 'D', 'E'] as const) {
           for (const language of ['en', 'ru', 'kk'] as const) {
             const config = representation(id, language);
             if (adapters.has(config.id) || (id !== 'E' && language === 'en')) continue;
@@ -174,6 +230,22 @@ export async function runRepresentations(fixtures: readonly Fixture[], artifactD
         const repeated = await compare('A', 'repeat');
         const expected = comparableDecisions(original.comparison);
         repeatChangedFixtures = comparableDecisions(repeated.comparison).filter((row, i) => !isDeepStrictEqual(row, expected[i])).map(row => row.id);
+        if (contextStudy) {
+          contextRepeats.A = repeatChangedFixtures;
+          for (const inputView of contextIds) {
+            if (inputView === 'A') continue;
+            const arms: typeof results = {};
+            for (const id of prototypeIds) {
+              arms[id] = await compare(id, id === 'A' && inputView !== 'D' ? 'record' : 'reuse', inputView);
+            }
+            contextual[inputView] = arms;
+            if (inputView === 'D') continue; // D uses the already repeated A and B batches.
+            const control = comparableDecisions(arms.A!.comparison);
+            const repetition = await compare('A', 'repeat', inputView);
+            contextRepeats[inputView] = comparableDecisions(repetition.comparison)
+              .filter((row, index) => !isDeepStrictEqual(row, control[index])).map(row => row.id);
+          }
+        }
         phase = 'prototype';
         for (const language of ['en', 'ru', 'kk'] as const) {
           prototypeHashes[`${language}-repeat`] = embeddingHash(await embedLanguage(language, `${language}-repeat`));
@@ -189,6 +261,7 @@ export async function runRepresentations(fixtures: readonly Fixture[], artifactD
       manifests, prototypeHashes, repeatChangedFixtures,
       rawBatchParity: bank.summary(), requestMismatches: [...requestMismatches],
       rawRequests: Object.fromEntries(rawRequests),
+      ...(contextStudy ? { contextual, contextRepeats, inputBatches: bank.identities() } : {}),
     };
   } finally {
     await engine.shutdown();
