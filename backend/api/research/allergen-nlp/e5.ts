@@ -52,9 +52,9 @@ export const e5Runtime = {
   tokenizer: '0.1.3', onnxruntime: '1.24.3', provider: 'cpu', threads: 4, maxTokens: 512, batchSize: 16,
 } as const;
 
-const format = (text: string) => 'query: ' + text;
+export const formatE5Text = (text: string) => 'query: ' + text;
 
-function normalize(vector: Embedding): Embedding {
+export function normalize(vector: Embedding): Embedding {
   let squares = 0;
   for (let i = 0; i < vector.length; i++) squares += vector[i]! ** 2;
   const norm = Math.sqrt(squares);
@@ -94,7 +94,8 @@ export function selectE5(scores: readonly number[], confounders: readonly number
 }
 
 export function createE5Adapter(embed: Embed, policy: E5Policy = 'initial',
-  observeRanking?: (observation: E5RankingObservation) => void): ModelAdapter & {
+  observeRanking?: (observation: E5RankingObservation) => void,
+  experimentalPrototypes?: readonly Embedding[]): ModelAdapter & {
   prepare(signal: AbortSignal): Promise<void>;
 } {
   let prototypes: readonly Embedding[] | undefined;
@@ -103,7 +104,7 @@ export function createE5Adapter(embed: Embed, policy: E5Policy = 'initial',
 
   async function vectors(texts: readonly string[], signal: AbortSignal): Promise<readonly Embedding[]> {
     signal.throwIfAborted();
-    const embeddings = await embed(texts.map(format), signal);
+    const embeddings = await embed(texts.map(formatE5Text), signal);
     signal.throwIfAborted();
     if (embeddings.length !== texts.length || embeddings.some(vector => vector.length !== e5Artifact.dimensions)) {
       throw new Error('Invalid E5 embedding shape');
@@ -114,6 +115,14 @@ export function createE5Adapter(embed: Embed, policy: E5Policy = 'initial',
   async function prepare(signal: AbortSignal): Promise<void> {
     signal.throwIfAborted();
     if (prototypes) return;
+    if (experimentalPrototypes) {
+      if (experimentalPrototypes.length !== descriptions.length ||
+          experimentalPrototypes.some(vector => vector.length !== e5Artifact.dimensions)) {
+        throw new Error('Invalid experimental E5 prototype shape');
+      }
+      prototypes = experimentalPrototypes.map(normalize);
+      return;
+    }
     pending ??= vectors(descriptions, signal).finally(() => { pending = undefined; });
     prototypes = await pending;
     signal.throwIfAborted();
