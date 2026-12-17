@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
@@ -52,13 +53,16 @@ async function initialize(artifactDir: string, runtimeDir: string) {
 
 type Runtime = Awaited<ReturnType<typeof initialize>>;
 
-async function embed(runtime: Runtime, texts: readonly string[], observeTokens?: boolean): Promise<E5Reply> {
+async function embed(runtime: Runtime, texts: readonly string[], observeTokens?: boolean, diagnosticWidth?: number): Promise<E5Reply> {
   if (!texts.length || texts.length > e5Runtime.batchSize) throw new Error('Invalid E5 batch size');
   const started = performance.now();
   const encodings = texts.map(text => runtime.tokenizer.encode(text));
-  const width = Math.max(...encodings.map(encoding => encoding.ids.length));
+  const naturalWidth = Math.max(...encodings.map(encoding => encoding.ids.length));
+  const width = diagnosticWidth ?? naturalWidth;
   // Reject unexpected overlength rather than classifying a silently truncated original span.
-  if (width > e5Runtime.maxTokens) throw new Error('E5 input exceeds the tokenizer limit');
+  if (!Number.isSafeInteger(width) || width < naturalWidth || width > e5Runtime.maxTokens) {
+    throw new Error('E5 input exceeds the tokenizer limit or requested diagnostic width');
+  }
   const ids = new BigInt64Array(texts.length * width).fill(1n); // XLM-R <pad>
   const mask = Array<number>(ids.length).fill(0);
   for (const [row, encoding] of encodings.entries()) {
@@ -91,7 +95,10 @@ async function embed(runtime: Runtime, texts: readonly string[], observeTokens?:
   return {
     kind: 'embedded', vectors,
     batch: { size: texts.length, tokens: mask.reduce((sum, value) => sum + value, 0),
-      ...(observeTokens ? { paddedWidth: width, rows: encodings.map((encoding, row) => ({
+      ...(observeTokens ? { paddedWidth: width,
+        activeEncodingHash: createHash('sha256').update(JSON.stringify(encodings.map(encoding =>
+          [encoding.ids, encoding.attention_mask]))).digest('hex'),
+        rows: encodings.map((encoding, row) => ({
         tokenCount: encoding.ids.length,
         activeTokens: encoding.attention_mask.reduce((total, active) => total + active, 0),
         attentionMask: mask.slice(row * width, (row + 1) * width),
@@ -105,14 +112,16 @@ if (!process.send) throw new Error('E5 worker requires an IPC parent');
 const [artifactDir, runtimeDir] = process.argv.slice(2);
 if (!artifactDir || !runtimeDir) throw new Error('Missing local E5 directories');
 let runtime: Runtime | undefined;
-process.on('message', async ({ texts, observeTokens }: { texts: string[] | null; observeTokens?: boolean }) => {
+process.on('message', async ({ texts, observeTokens, diagnosticWidth }: {
+  texts: string[] | null; observeTokens?: boolean; diagnosticWidth?: number;
+}) => {
   let reply: E5Reply;
   try {
     if (texts === null && !runtime) {
       runtime = await initialize(artifactDir, runtimeDir);
       reply = runtime.ready;
     } else if (runtime && texts) {
-      reply = await embed(runtime, texts, observeTokens);
+      reply = await embed(runtime, texts, observeTokens, diagnosticWidth);
     } else throw new Error('Unexpected E5 worker request');
   } catch (error) {
     reply = { kind: 'error', message: error instanceof Error ? error.message : 'Native E5 call failed' };

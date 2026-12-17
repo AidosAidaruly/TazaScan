@@ -10,6 +10,7 @@ export type E5Batch = {
   poolMs: number;
   rows?: readonly { tokenCount: number; activeTokens: number; attentionMask: readonly number[]; pooledNorm: number }[];
   paddedWidth?: number;
+  activeEncodingHash?: string;
 };
 export type E5Reply =
   | { kind: 'ready'; artifactVerificationMs: number; tokenizerLoadMs: number; sessionLoadMs: number }
@@ -44,8 +45,9 @@ export function connectE5Process(child: ModelChild, recordBatches = true,
       }
       return reply;
     },
-    async embed(texts: readonly string[], signal: AbortSignal): Promise<readonly Embedding[]> {
-      const reply = await process.request({ texts, ...(observeBatch ? { observeTokens: true } : {}) }, signal);
+    async embed(texts: readonly string[], signal: AbortSignal, diagnosticWidth?: number): Promise<readonly Embedding[]> {
+      const reply = await process.request({ texts, ...(observeBatch ? { observeTokens: true } : {}),
+        ...(diagnosticWidth === undefined ? {} : { diagnosticWidth }) }, signal);
       if (reply.kind !== 'embedded') {
         const error = new Error('Unexpected E5 embedding response');
         process.stop(error, 'invalid_response');
