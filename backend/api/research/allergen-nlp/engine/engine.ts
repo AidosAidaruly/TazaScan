@@ -25,8 +25,17 @@ export const ingredientAnalysisInputShape = z.strictObject({
 
 type Evaluated = Extract<SemanticOutcome, { status: 'proposals' | 'abstained' | 'empty' }>;
 
-export function createExperimentalNlpEngine(runtime: SemanticRuntime, limits?: Partial<RuntimeLimits>) {
+type CandidateExclusion = 'negated_scope' | 'unclear_scope' | 'invalid_evidence';
+export type EligibilityObservation = Readonly<{ candidate: SemanticCandidate; exclusion: CandidateExclusion | null }>;
+
+export function createExperimentalNlpEngine(runtime: SemanticRuntime, limits?: Partial<RuntimeLimits>,
+  observeEligibility?: (event: EligibilityObservation) => void) {
   const session = new RuntimeSession(runtime, limits);
+  function observe(candidate: SemanticCandidate, exclusion: CandidateExclusion | null) {
+    if (!observeEligibility) return;
+    try { observeEligibility({ candidate: structuredClone(candidate), exclusion }); }
+    catch { /* Diagnostic observers cannot affect candidate selection. */ }
+  }
   return {
     initialize: () => session.initialize(),
     readiness: () => session.readiness(),
@@ -87,15 +96,19 @@ export function createExperimentalNlpEngine(runtime: SemanticRuntime, limits?: P
       for (const candidate of candidates) {
         const { scope, span } = candidate;
         if (scope.kind === 'negated' || scope.kind === 'unclear') {
-          diagnostics.rejected[scope.kind === 'negated' ? 'negated_scope' : 'unclear_scope']++;
+          const exclusion = scope.kind === 'negated' ? 'negated_scope' : 'unclear_scope';
+          diagnostics.rejected[exclusion]++;
+          observe(candidate, exclusion);
           continue;
         }
         if (!entries.some(entry => sameSource(entry, span)) || !verifySpan(request.data, span) ||
             (scope.kind === 'precautionary' && (!sameSource(span, scope.qualifier) || !verifySpan(request.data, scope.qualifier)))) {
           diagnostics.rejected.invalid_evidence++;
+          observe(candidate, 'invalid_evidence');
           continue;
         }
         eligible.set(candidate.id, { candidate, scope: scope.kind === 'precautionary' ? scope : { kind: scope.kind } });
+        observe(candidate, null);
       }
       diagnostics.eligibleCandidates = eligible.size;
       if (!eligible.size) return finish({ status: 'abstained', reason: 'no_eligible_candidates', proposals: [] });

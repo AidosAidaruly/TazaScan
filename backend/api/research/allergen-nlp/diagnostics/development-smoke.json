@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "multilingual-development-input-v1",
+  "classification": "synthetic_smoke",
+  "datasetId": "synthetic-multilingual-smoke-v1",
+  "records": [
+    {
+      "id": "smoke-en",
+      "language": "en",
+      "scenarios": ["negation", "precautionary"],
+      "input": {
+        "productId": "smoke-en",
+        "ingredients": [],
+        "ingredientsTextOriginal": "No milk. May contain egg.",
+        "ingredientsTextOriginalLanguage": "en",
+        "ingredientsTextRu": null,
+        "ingredientsTextTranslatedRu": null,
+        "source": "synthetic",
+        "dataStatus": "unverified",
+        "lastVerifiedAt": null
+      },
+      "provenance": { "sourceId": "synthetic-en", "familyId": "synthetic-en", "sourceType": "synthetic" },
+      "reviewStatus": "synthetic_unreviewed",
+      "exposureStatus": "development_exposed",
+      "expected": [
+        {
+          "category": "egg",
+          "statement": "precautionary",
+          "mention": { "field": "ingredientsTextOriginal", "start": 21, "end": 24, "quote": "egg" },
+          "qualifier": { "field": "ingredientsTextOriginal", "start": 9, "end": 20, "quote": "May contain" }
+        }
+      ],
+      "assessable": [{ "category": "egg", "statement": "precautionary" }]
+    },
+    {
+      "id": "smoke-ru",
+      "language": "ru",
+      "scenarios": ["ambiguous_origin", "confounder"],
+      "input": {
+        "productId": "smoke-ru",
+        "ingredients": [],
+        "ingredientsTextOriginal": "Лецитин, вода",
+        "ingredientsTextOriginalLanguage": "ru",
+        "ingredientsTextRu": null,
+        "ingredientsTextTranslatedRu": null,
+        "source": "synthetic",
+        "dataStatus": "unverified",
+        "lastVerifiedAt": null
+      },
+      "provenance": { "sourceId": "synthetic-ru", "familyId": "synthetic-ru", "sourceType": "synthetic" },
+      "reviewStatus": "synthetic_unreviewed",
+      "exposureStatus": "development_exposed",
+      "expected": [],
+      "assessable": []
+    },
+    {
+      "id": "smoke-kk",
+      "language": "kk",
+      "scenarios": ["identity"],
+      "input": {
+        "productId": "smoke-kk",
+        "ingredients": [],
+        "ingredientsTextOriginal": "🥛, сүт",
+        "ingredientsTextOriginalLanguage": "kk",
+        "ingredientsTextRu": null,
+        "ingredientsTextTranslatedRu": null,
+        "source": "synthetic",
+        "dataStatus": "unverified",
+        "lastVerifiedAt": null
+      },
+      "provenance": { "sourceId": "synthetic-kk", "familyId": "synthetic-kk", "sourceType": "synthetic" },
+      "reviewStatus": "synthetic_unreviewed",
+      "exposureStatus": "development_exposed",
+      "expected": [
+        {
+          "category": "milk",
+          "statement": "direct",
+          "mention": { "field": "ingredientsTextOriginal", "start": 4, "end": 7, "quote": "сүт" }
+        }
+      ],
+      "assessable": [{ "category": "milk", "statement": "direct" }]
+    },
+    {
+      "id": "smoke-mixed",
+      "language": "mixed",
+      "scenarios": ["identity", "mixed"],
+      "input": {
+        "productId": "smoke-mixed",
+        "ingredients": ["тұз", "milk"],
+        "ingredientsTextOriginal": null,
+        "ingredientsTextOriginalLanguage": null,
+        "ingredientsTextRu": null,
+        "ingredientsTextTranslatedRu": null,
+        "source": "synthetic",
+        "dataStatus": "unverified",
+        "lastVerifiedAt": null
+      },
+      "provenance": { "sourceId": "synthetic-mixed", "familyId": "synthetic-mixed", "sourceType": "synthetic" },
+      "reviewStatus": "synthetic_unreviewed",
+      "exposureStatus": "development_exposed",
+      "expected": [
+        {
+          "category": "milk",
+          "statement": "direct",
+          "mention": { "field": "ingredients", "index": 1, "start": 0, "end": 4, "quote": "milk" }
+        }
+      ],
+      "assessable": [{ "category": "milk", "statement": "direct" }]
+    }
+  ]
+}
