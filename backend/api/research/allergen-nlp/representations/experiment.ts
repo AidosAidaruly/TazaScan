@@ -7,6 +7,7 @@ import type { E5Batch } from '../e5-process';
 import { createExperimentalNlpEngine } from '../engine/engine';
 import type { SemanticRuntime } from '../engine/contracts';
 import { compareHybrid } from '../hybrid/comparative';
+import type { FusionObserver } from '../hybrid/comparative';
 import { constructPrototypes, descriptionBatch, hash, representation, selectLanguage } from './config';
 import type { Arm } from './config';
 import { collectContexts, combineScores, contextIds, prototypeIds } from '../contexts/config';
@@ -64,7 +65,9 @@ export function createRawBatchBank(shareIdenticalViews = false) {
 }
 
 export async function runRepresentations(fixtures: readonly Fixture[], artifactDir: string, runtimeDir: string,
-  { contextStudy = false } = {}) {
+  { contextStudy = false, observeFusion }: { contextStudy?: boolean;
+    observeFusion?: (context: ContextId, profile: Arm, fixture: Parameters<FusionObserver>[0],
+      result: Parameters<FusionObserver>[1]) => void } = {}) {
   const bank = createRawBatchBank(contextStudy);
   const manifests: { arm: Arm; mode: Mode; phase: Phase; key: string; texts: readonly string[]; batch: E5Batch; vectorHash?: string }[] = [];
   const englishTexts = descriptionBatch('en').map(formatE5Text);
@@ -195,7 +198,7 @@ export async function runRepresentations(fixtures: readonly Fixture[], artifactD
       // Context scoring is an optional, frozen English diagnostic. It does not decide fusion eligibility.
       phase = 'context';
       return engine.rankContexts(...args);
-    });
+    }, observeFusion && runMode !== 'repeat' ? (fixture, result) => observeFusion(inputView, selected, fixture, result) : undefined);
     return { comparison, traces };
   }
 
