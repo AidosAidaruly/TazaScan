@@ -6,6 +6,6 @@
     "lib": ["ES2024"],
     "types": ["node"]
   },
-  "include": ["*.ts", "engine/*.ts", "validation/*.ts", "hybrid/*.ts", "diagnostics/*.ts"],
+  "include": ["*.ts", "engine/*.ts", "validation/*.ts", "hybrid/*.ts", "diagnostics/*.ts", "representations/*.ts"],
   "exclude": []
 }
