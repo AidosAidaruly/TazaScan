@@ -3,7 +3,7 @@ import { selectIngredientSources } from '../../../src/allergens/ingredient-sourc
 import { candidateLimits, enumerateCandidates, withinSourceLimits } from '../candidates';
 import type { CandidatePhrase } from '../candidates';
 import { categories, sameSpan } from '../contracts';
-import type { Candidate, Span } from '../contracts';
+import type { Candidate, Category, Span } from '../contracts';
 import type { IngredientAnalysisInput, OperationalFailure, SemanticAnalysisRequest, SemanticAnalysisResult, SemanticProposal } from '../engine/contracts';
 import { modelIdentity } from '../engine/contracts';
 import { contextCandidateLimit } from '../engine/engine';
@@ -47,7 +47,7 @@ const sameSource = (left: Span, right: Span) => left.field === right.field && le
 const contains = (phrase: Span, anchor: Span) => sameSource(phrase, anchor) && phrase.start <= anchor.start && phrase.end >= anchor.end;
 const overlaps = (a: Span, b: Span) => sameSource(a, b) && a.start < b.end && b.start < a.end;
 
-function checkProposal(input: IngredientAnalysisInput, candidate: Candidate, proposal: SemanticProposal): EvidenceError | null {
+export function checkProposal(input: IngredientAnalysisInput, candidate: Candidate, proposal: SemanticProposal): EvidenceError | null {
   if (!proposal.anchor || !sameSpan(candidate.span, proposal.anchor) || !verifySpan(input, proposal.anchor)) return 'anchor_mismatch';
   if (candidate.scope.kind === 'negated' || candidate.scope.kind === 'unclear' || candidate.scope.kind !== proposal.scope?.kind) return 'scope_mismatch';
   if (candidate.scope.kind === 'precautionary' && (proposal.scope.kind !== 'precautionary' || !proposal.scope.qualifier ||
@@ -57,6 +57,13 @@ function checkProposal(input: IngredientAnalysisInput, candidate: Candidate, pro
       proposal.score?.kind !== 'cosine-similarity' || proposal.score.categoryRank !== 1 || !Number.isFinite(proposal.score.native) ||
       proposal.score.native < modelIdentity.decision.minimum || proposal.score.native > 1) return 'proposal_metadata';
   return null;
+}
+
+export function checkSourceConstraint(category: Category, normalizedPhrase: string):
+  'plant_source_conflict' | 'unresolved_origin' | 'constraint_pass_through' {
+  if (category === 'milk' && namedPlantMilk.test(normalizedPhrase)) return 'plant_source_conflict';
+  if (genericOrigin.test(normalizedPhrase)) return 'unresolved_origin';
+  return 'constraint_pass_through';
 }
 
 export function createSemanticValidator(engine: Pick<ReturnType<typeof createExperimentalNlpEngine>, 'analyzeIngredients' | 'rankContexts' | 'readiness'>) {
@@ -141,9 +148,9 @@ export function createSemanticValidator(engine: Pick<ReturnType<typeof createExp
         phrase = same ? supported('anchor_is_phrase') : !contexts.has(contextId!) ? uncertain('context_budget') :
           !rank ? uncertain('phrase_abstained') : rank.category === proposal.category ? supported('phrase_agreement') :
             uncertain('phrase_competing_category');
-        constraints = proposal.category === 'milk' && namedPlantMilk.test(context.normalizedText)
-          ? { disposition: 'rejected', reason: 'plant_source_conflict' }
-          : genericOrigin.test(context.normalizedText) ? uncertain('unresolved_origin') : supported('constraint_pass_through');
+        const sourceConstraint = checkSourceConstraint(proposal.category, context.normalizedText);
+        constraints = sourceConstraint === 'plant_source_conflict' ? { disposition: 'rejected', reason: sourceConstraint } :
+          sourceConstraint === 'unresolved_origin' ? uncertain(sourceConstraint) : supported(sourceConstraint);
       }
       return { inputRevision: selection.inputRevision, validatorVersion, reviewRequired: true, proposal,
         context: context?.span ?? null, contextRank: rank, arms: { phrase, constraints,
