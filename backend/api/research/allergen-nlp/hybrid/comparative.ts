@@ -10,7 +10,7 @@ import { fuse } from '../model-selection';
 import { evaluateProduction } from '../production-bridge';
 import type { SemanticDetector } from './contracts';
 import { createHybridFusion } from './fusion';
-import type { ContextRanker, Projection } from './fusion-contracts';
+import type { ContextRanker, HybridFusionResult, Projection } from './fusion-contracts';
 import { prepareGrounding, referenceOccurrences } from './grounding';
 import { collectNativeOccurrences, mergeOccurrences, overlaps, project, spanKey } from './occurrences';
 import { decideReferences } from './policy';
@@ -74,7 +74,9 @@ function projectionRow(base: CaseResult, projection: Projection): CaseResult {
     projection.reason === 'semantic_unsupported' ? { status: 'no_input' } : { status: 'failed', failure: 'unavailable' } };
 }
 
-async function evaluateFixture(fixture: Fixture, semantic: SemanticDetector, rankContexts?: ContextRanker) {
+export type FusionObserver = (fixture: Fixture, result: HybridFusionResult) => void;
+
+async function evaluateFixture(fixture: Fixture, semantic: SemanticDetector, rankContexts?: ContextRanker, observe?: FusionObserver) {
     const { id, input } = fixture;
     const started = performance.now();
     const production = evaluateProduction(id, input);
@@ -106,6 +108,7 @@ async function evaluateFixture(fixture: Fixture, semantic: SemanticDetector, ran
     const fusionStart = performance.now();
     const integrated = await fusion.analyze({ input, signal: AbortSignal.timeout(30_000) });
     const hybridMs = performance.now() - fusionStart;
+    observe?.(fixture, integrated);
     if (!isDeepStrictEqual(B, projectionRow(blank, integrated.referenceOnly)) &&
         B.outcome.status !== 'failed' && integrated.referenceOnly.status === 'projected') {
       throw new Error(`Reference-only outputs diverged on ${id}`);
@@ -139,9 +142,10 @@ async function evaluateFixture(fixture: Fixture, semantic: SemanticDetector, ran
     };
 }
 
-export async function compareHybrid(fixtures: readonly Fixture[], semantic: SemanticDetector, rankContexts?: ContextRanker) {
+export async function compareHybrid(fixtures: readonly Fixture[], semantic: SemanticDetector, rankContexts?: ContextRanker,
+  observe?: FusionObserver) {
   const results: Awaited<ReturnType<typeof evaluateFixture>>[] = [];
-  for (const fixture of fixtures) results.push(await evaluateFixture(fixture, semantic, rankContexts));
+  for (const fixture of fixtures) results.push(await evaluateFixture(fixture, semantic, rankContexts, observe));
   const group = (selected: readonly Fixture[]) => {
     const ids = new Set(selected.map(f => f.id));
     const rows = results.filter(row => ids.has(row.id));
