@@ -135,8 +135,42 @@ async function post(action, revision, data = {}) {
   return request('/api/action', { ...data, action, revision });
 }
 
+function renderInventory(inventory) {
+  const panel = $('inventory');
+  const content = $('inventory-statistics');
+  panel.hidden = !inventory;
+  if (!inventory) {
+    panel.open = false;
+    content.replaceChildren();
+    return;
+  }
+  const names = {
+    totalRecords: 'Records', unsignedDrafts: 'Unsigned drafts', signedFirstPassAnnotations: 'First-pass-only annotations',
+    humanReviewedDevelopment: 'Human-reviewed development records', adjudicatedRecords: 'Adjudicated records',
+    aiAssistedRecords: 'AI-assisted records', declaredProductFamilies: 'Declared families', missingProvenance: 'Missing provenance',
+    incompleteWarningCoverage: 'Incomplete warning coverage', recordsWithUnassessedCells: 'Records with unassessed cells',
+    validationFailures: 'Validation issues', recordsWithValidationFailures: 'Records with validation issues',
+    potentialDuplicateGroups: 'Potential duplicate groups', pilotEligibleFamilies: 'Reviewed pilot families',
+    remainingFor50Reviewed: 'Additional reviewed families needed for 50',
+  };
+  const list = (items, display) => node('dl', { className: 'inventory-counts' }, Object.entries(items).map(([key, count]) =>
+    node('div', null, node('dt', null, display(key)), node('dd', null, String(count)))));
+  const distribution = (title, items) => Object.keys(items).length
+    ? [node('h3', null, title), list(items, label)] : [];
+  content.replaceChildren(
+    note(inventory.classification === 'synthetic_demo' ? 'Synthetic example. No records count toward the real pilot.'
+      : 'Snapshot of the separately authorized bundle at server startup. Workspace edits do not update these counts.'),
+    list(inventory.totals, key => names[key] ?? label(key)),
+    distribution('Original language hints', inventory.originalLanguages),
+    distribution('Reviewed languages', inventory.reviewedLanguages),
+    distribution('Primary source types', inventory.sourceTypes),
+    distribution('Validation codes', inventory.validationCodes),
+  );
+}
+
 function renderNav() {
   $('demo-notice').hidden = workspace.mode !== 'demo';
+  renderInventory(workspace.inventory);
   $('workspace-summary').textContent = `${workspace.mode === 'demo' ? 'Synthetic demo' : 'Private research'} · ` +
     `${workspace.records.length} records · ${workspace.sources.length} captures`;
   $('records-tab').setAttribute('aria-pressed', String(view === 'records'));

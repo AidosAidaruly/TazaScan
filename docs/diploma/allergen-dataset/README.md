@@ -11,6 +11,7 @@ TAZA-13 prepares the annotation infrastructure for the diploma *Development of a
 | `curated/`, `splits/`, `results/` | Guidelines for future reviewed releases, grouped splits, and run records |
 | `scripts/` | Offline JSONL validation and tests |
 | [Local annotation tool](tool/README.md) | Browser-based source entry, exact evidence selection, private drafts, blind review, validation, and JSONL export |
+| [Safe pilot inventory and workspace readiness](PILOT-INVENTORY.md) | Aggregate counts for separately authorized development data and the private workspace restart procedure |
 | [Annotation guidelines](annotation-guidelines.md) | Label decisions, evidence conventions, and human workflow |
 | [Evaluation methodology](../allergen-evaluation-methodology.md) | The provisional experiment and reporting protocol |
 

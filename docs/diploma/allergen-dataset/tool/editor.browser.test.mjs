@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
 import { startServer } from './server.mjs';
 
 const chromeBinary = process.env.TAZASCAN_CHROME;
@@ -43,7 +44,7 @@ before(async () => {
 
 after(async () => {
   if (chrome?.pid && chrome.exitCode === null && chrome.signalCode === null) {
-    const exited = once(chrome, 'exit');
+    const exited = once(chrome, 'exit', { signal: AbortSignal.timeout(6000) });
     chrome.kill();
     await exited;
   }
@@ -60,12 +61,17 @@ async function openTab(t, origin) {
     method: 'PUT', signal: AbortSignal.timeout(6000),
   })).json();
   const socket = new WebSocket(target.webSocketDebuggerUrl);
+  const pending = new Map();
   t.after(async () => {
+    for (const command of pending.values()) {
+      clearTimeout(command.deadline);
+      command.reject(new Error('Chrome test tab closed.'));
+    }
+    pending.clear();
     socket.close();
     await fetch(`${chromeOrigin}/json/close/${target.id}`, { signal: AbortSignal.timeout(6000) });
   });
   await once(socket, 'open', { signal: AbortSignal.timeout(6000) });
-  const pending = new Map();
   let commandId = 0;
   let accept = true;
   const dialogs = [];
@@ -148,6 +154,21 @@ async function openTab(t, origin) {
 
 const sample = 'browser-race-draft';
 const sourceId = 'browser-race-source';
+
+browserTest('renders only aggregate statistics from the separate authorized bundle', async t => {
+  const path = await mkdtemp(join(scratch, 'workspace-'));
+  const inventoryInput = fileURLToPath(new URL('../fixtures/inventory-demo.json', import.meta.url));
+  const local = await startServer({ path, mode: 'research', datasetVersion: '0.1.0', port: 0, inventoryInput });
+  t.after(() => local.close());
+  const tab = await openTab(t, local.origin);
+  const result = await tab.evaluate(`({ visible: !byId('inventory').hidden, text: byId('inventory-statistics').textContent,
+    workspaceRecords: byId('items').textContent })`);
+  assert.equal(result.visible, true);
+  assert.match(result.text, /Records1Unsigned drafts1/u);
+  assert.match(result.text, /Synthetic example/u);
+  assert.doesNotMatch(result.text, /Invented test flakes|synthetic-inventory-(draft|source|family)/u);
+  assert.match(result.workspaceRecords, /No matches/u);
+});
 
 async function setup(t) {
   const path = await mkdtemp(join(scratch, 'workspace-'));

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { link, lstat, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { get } from 'node:http';
+import { once } from 'node:events';
+import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -379,5 +381,47 @@ test('real HTTP blocks cross-origin mutations, foreign hosts, and unrestricted s
     assert.equal((await stale.json()).code, 'stale_revision');
   } finally {
     await server.close();
+  }
+});
+
+test('only serves the authorized aggregate report and withholds it during a blind review', async t => {
+  const ctx = await setup(t);
+  await create(ctx);
+  await ctx.act('finish-first', recordBody(complete(ctx.draft())));
+  await ctx.close();
+  const inventoryInput = fileURLToPath(new URL('../fixtures/inventory-demo.json', import.meta.url));
+  const local = await startServer({ path: ctx.path, mode: 'research', port: 0, inventoryInput });
+  try {
+    const summary = async () => (await (await fetch(`${local.origin}/api/workspace`)).json());
+    const initial = await summary();
+    assert.equal(initial.inventory.totals.totalRecords, 1);
+    assert.doesNotMatch(JSON.stringify(initial.inventory), /Invented test flakes|synthetic-inventory-(draft|source|family)/u);
+    const response = await fetch(`${local.origin}/api/action`, {
+      method: 'POST', headers: { Origin: local.origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'begin-review', revision: initial.revision, id: sampleId, kind: 'second', reviewer, date }),
+    });
+    assert.equal(response.status, 200);
+    assert.equal(Object.hasOwn(await summary(), 'inventory'), false);
+    for (const route of ['/api/schema', `/api/record?id=${sampleId}`, '/api/inventory']) {
+      const payload = await (await fetch(`${local.origin}${route}`)).json();
+      assert.equal(Object.hasOwn(payload, 'inventory'), false);
+      assert.doesNotMatch(JSON.stringify(payload), /tazascan-development-inventory-report-v1/u);
+    }
+  } finally {
+    await local.close();
+  }
+});
+
+test('shutdown closes a held browser connection and releases the synthetic workspace lock', async t => {
+  const path = await temporary(t);
+  const local = await startServer({ path, mode: 'demo', port: 0 });
+  const socket = connect(Number(new URL(local.origin).port), '127.0.0.1');
+  try {
+    await once(socket, 'connect');
+    const closed = once(socket, 'close', { signal: AbortSignal.timeout(3000) });
+    await Promise.all([closed, local.close()]);
+    await assert.rejects(lstat(join(path, 'workspace.lock')), { code: 'ENOENT' });
+  } finally {
+    socket.destroy();
   }
 });
