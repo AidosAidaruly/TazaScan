@@ -105,6 +105,9 @@ td select { padding: 5px 3px; font-size: .82rem; min-width: 107px; }
 tbody tr:last-child > * { border-bottom: 0; }
 summary { cursor: pointer; font-weight: 650; }
 details[open] > summary { margin-bottom: 12px; }
+.inventory-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 8px; margin: 10px 0; }
+.inventory-counts div { display: flex; justify-content: space-between; gap: 8px; padding: 7px 9px; background: var(--soft); border-radius: 6px; }
+.inventory-counts dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
 .representation, .event {
   border: 1px solid var(--line);
   background: #fbfcf9;

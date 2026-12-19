@@ -38,7 +38,7 @@ function exposureKeys(entry) {
   ];
 }
 
-export function validateDataset({ records, sources, exposure, mode }) {
+export function validateDataset({ records, sources, exposure, mode, observeIdentity }) {
   if (!modes.includes(mode)) throw new Error('Unknown validation mode.');
   const issues = [];
   const add = (origin, code, at = '') => issues.push({ origin, code, at });
@@ -106,9 +106,11 @@ export function validateDataset({ records, sources, exposure, mode }) {
     }
     if (split === 'test') tests.push({ group, issue });
     const identities = recordKeys(record, bySourceId, issue);
-    if (exposed.has(`group:${group}`) || identities.some(key => exposed.has(key))) {
+    const matchesExposure = exposed.has(`group:${group}`) || identities.some(key => exposed.has(key));
+    if (matchesExposure) {
       exposedGroups.add(group);
     }
+    observeIdentity?.({ origin, group, identities, matchesExposure });
     for (const key of identities) {
       if (byIdentity.has(key) && byIdentity.get(key) !== group) issue('identity_group_conflict', '/group_id');
       byIdentity.set(key, group);

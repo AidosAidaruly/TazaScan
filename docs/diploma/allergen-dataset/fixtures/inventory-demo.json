@@ -1,0 +1,58 @@
+{
+  "schema_version": "tazascan-development-inventory-v1",
+  "classification": "synthetic_demo",
+  "authorization": "owner_confirmed_development_only",
+  "records": [
+    {
+      "partition": "development",
+      "exposure_status": "screened_no_known_exposure",
+      "ai_assistance": "none",
+      "record": {
+        "schema_version": "1.0.0",
+        "dataset_version": "0.1.0",
+        "annotation_guideline_version": "1.0.0",
+        "taxonomy_version": "eaeu-allergens-v1",
+        "record_kind": "research",
+        "sample_id": "synthetic-inventory-draft",
+        "group_id": "synthetic-inventory-family",
+        "split": null,
+        "stratum": "core",
+        "product": { "id": null, "barcode": null },
+        "provenance": {
+          "primary_source_id": "synthetic-inventory-source",
+          "representation_source_ids": { "ingredientsTextOriginal": "synthetic-inventory-source", "ingredientsTextRu": null, "ingredients": null }
+        },
+        "input": {
+          "ingredientsTextOriginal": "Invented test flakes",
+          "ingredientsTextOriginalLanguage": "en",
+          "ingredientsTextRu": null,
+          "ingredients": [],
+          "reviewed_language": "und",
+          "representation_languages": { "ingredientsTextOriginal": "en", "ingredientsTextRu": null, "ingredients": null }
+        },
+        "quality": { "status": "partial", "ingredients": "complete", "warnings": "unknown", "source_conflict": "none", "notes": [] },
+        "ground_truth": { "default_assessment": "not_assessable", "assessments": [], "findings": [], "absence_claims": [], "uncertainties": [] },
+        "annotation": { "status": "draft", "passes": [], "adjudication": null, "notes": ["Synthetic inventory example only."] }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "synthetic-inventory-source",
+      "kind": "physical_label",
+      "locator": "synthetic:inventory-demo",
+      "url": null,
+      "barcode": null,
+      "market": null,
+      "package_variant": null,
+      "captured_on": "2026-01-01",
+      "source_revision": null,
+      "representation": "ingredientsTextOriginal",
+      "origin": "label",
+      "original_language": "en",
+      "completeness": { "ingredients": "complete", "warnings": "unknown" },
+      "rights": { "status": "pending", "basis": "Fictional test capture, no real source.", "attribution": null }
+    }
+  ],
+  "exposure": []
+}

@@ -353,6 +353,7 @@ export async function openWorkspace({ path, mode, datasetVersion }) {
   let pending = Promise.resolve();
   return {
     root: storage.root, summary, display,
+    hasBlindReview: () => blindActive(rows),
     action(body) {
       const result = pending.then(() => update(body));
       pending = result.catch(() => {});

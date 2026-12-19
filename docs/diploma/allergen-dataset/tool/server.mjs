@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import { InventoryInputError, readAuthorizedInventory } from '../scripts/inventory.mjs';
 import { openWorkspace, schema } from './workspace.mjs';
 
 const assets = new Map([
@@ -37,7 +38,10 @@ async function requestBody(request) {
   return JSON.parse(text + decoder.decode());
 }
 
-export async function startServer({ path, mode, datasetVersion, port = 4313 }) {
+export async function startServer({ path, mode, datasetVersion, port = 4313, inventoryInput }) {
+  if (inventoryInput !== undefined && mode !== 'research') throw new InventoryInputError('The inventory view requires research mode.');
+  // Validate the separate authorized bundle before opening the annotation workspace.
+  const inventory = inventoryInput === undefined ? null : await readAuthorizedInventory(inventoryInput);
   const staticFiles = new Map(await Promise.all([...assets].map(async ([route, [file, type]]) =>
     [route, { type, data: await readFile(new URL(file, import.meta.url)) }])));
   const workspace = await openWorkspace({ path, mode, datasetVersion });
@@ -52,7 +56,10 @@ export async function startServer({ path, mode, datasetVersion, port = 4313 }) {
       if (!request.url?.startsWith('/') || request.url.startsWith('//')) return send(response, 400, { error: 'Invalid request path.' });
       const url = new URL(request.url, origin);
       if (request.method === 'GET') {
-        if (url.pathname === '/api/workspace') return send(response, 200, workspace.summary());
+        if (url.pathname === '/api/workspace') return send(response, 200, {
+          ...workspace.summary(),
+          ...(inventory && !workspace.hasBlindReview() ? { inventory } : {}),
+        });
         if (url.pathname === '/api/record') return send(response, 200, workspace.display(url.searchParams.get('id')));
         if (url.pathname === '/api/schema') return send(response, 200, schema);
         const asset = staticFiles.get(url.pathname);
@@ -91,7 +98,11 @@ export async function startServer({ path, mode, datasetVersion, port = 4313 }) {
   return {
     origin, root: workspace.root,
     async close() {
-      await new Promise((ready, reject) => server.close(error => error ? reject(error) : ready()));
+      await new Promise((ready, reject) => {
+        server.close(error => error ? reject(error) : ready());
+        // An open browser connection must not keep this stopped workspace locked.
+        server.closeAllConnections();
+      });
       await workspace.close();
     },
   };
@@ -100,11 +111,20 @@ export async function startServer({ path, mode, datasetVersion, port = 4313 }) {
 async function main() {
   const { values } = parseArgs({ options: {
     workspace: { type: 'string' }, demo: { type: 'boolean' }, 'dataset-version': { type: 'string' },
-    port: { type: 'string', default: '4313' },
+    port: { type: 'string', default: '4313' }, 'authorized-development-input': { type: 'string' },
   } });
   if (!/^\d{1,5}$/u.test(values.port) || Number(values.port) > 65535) throw new Error('Invalid port.');
   const mode = values.demo ? 'demo' : 'research';
-  const local = await startServer({ mode, path: values.workspace, datasetVersion: values['dataset-version'], port: Number(values.port) });
+  let local;
+  try {
+    local = await startServer({ mode, path: values.workspace, datasetVersion: values['dataset-version'], port: Number(values.port),
+      inventoryInput: values['authorized-development-input'] });
+  } catch (error) {
+    if (values['authorized-development-input'] && !(error instanceof InventoryInputError)) {
+      throw new Error('Could not open the authorized inventory or annotation workspace.');
+    }
+    throw error;
+  }
   console.log(`TazaScan annotation tool (${mode})\n${local.origin}\nPrivate workspace: ${local.root}`);
   const stop = async () => {
     try {
