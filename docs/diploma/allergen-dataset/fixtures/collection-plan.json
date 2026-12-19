@@ -1,0 +1,12 @@
+{
+  "dataset_version": "0.0.0",
+  "targets": {
+    "language": {"ru": 1, "kk": 1},
+    "source": {"open_food_facts": 2},
+    "distinct": {"brands": 2, "categories": 1, "familyHints": 2}
+  },
+  "decisions": [
+    {"index":1,"family_id":"synthetic-family-a","exposure_status":"screened_no_known_exposure","confirm_review_flags":true},
+    {"index":2,"family_id":"synthetic-family-b","exposure_status":"screened_no_known_exposure","confirm_review_flags":true}
+  ]
+}

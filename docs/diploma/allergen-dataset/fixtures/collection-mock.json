@@ -1,0 +1,8 @@
+{
+  "classification": "synthetic_demo",
+  "retrieved_at": "2026-01-01T12:00:00.000Z",
+  "products": [
+    {"code":"0000000000017","product_name":"Fictional cereal A","brands":"Example Brand A","lang":"ru","ingredients_text":"Рис, соль.\r\nВозможны следы: пример.","countries_tags":["en:kazakhstan"],"categories_tags":["en:breakfast-cereals"],"rev":2},
+    {"code":"0000000000024","product_name":"Fictional cereal B","brands":"Example Brand B","lang":"kk","ingredients_text":"Құрамы: жүгері, май. 🥣","countries_tags":["en:kazakhstan"],"categories_tags":["en:breakfast-cereals"],"rev":4}
+  ]
+}

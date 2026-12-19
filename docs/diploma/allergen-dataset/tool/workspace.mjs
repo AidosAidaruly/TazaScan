@@ -1,9 +1,12 @@
 import { readFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { isAbsolute, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual, TextDecoder } from 'node:util';
 import { readJsonl, validateDataset } from '../scripts/validate.mjs';
 import { emptyTruth, fields, newRecord, setAssessment } from './model.mjs';
-import { openStorage } from './storage.mjs';
+import { openStorage, workspacePath } from './storage.mjs';
+import { planImport } from './batch-import.mjs';
 
 export const schema = JSON.parse(new TextDecoder('utf-8', { fatal: true })
   .decode(readFileSync(new URL('../schema/record.v1.schema.json', import.meta.url))));
@@ -128,8 +131,18 @@ function reconciliationDraft(record, mode) {
   return draft;
 }
 
-export async function openWorkspace({ path, mode, datasetVersion }) {
+export async function openWorkspace({ path, mode, datasetVersion, developmentImport }) {
   if (!['research', 'demo'].includes(mode)) fail('Choose demo or research mode.');
+  if (developmentImport !== undefined) {
+    if (mode !== 'research' || !['development_only', 'synthetic_demo'].includes(developmentImport)) fail('Invalid development import mode.');
+    const blocked = process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, 'TazaScanResearch', 'TAZA-13-pilot');
+    const insideBlocked = candidate => {
+      if (!blocked || typeof candidate !== 'string' || !isAbsolute(candidate)) return false;
+      const subpath = relative(blocked, candidate);
+      return !isAbsolute(subpath) && subpath !== '..' && !subpath.startsWith(`..${sep}`);
+    };
+    if (insideBlocked(path) || insideBlocked(await workspacePath(path, mode))) fail('The protected pilot workspace is outside batch import scope.');
+  }
   const registered = load('../sources/exposure-register.jsonl');
   const storage = await openStorage(path, mode);
   let rows;
@@ -145,6 +158,11 @@ export async function openWorkspace({ path, mode, datasetVersion }) {
       await storage.write(rows);
     }
     startupCheck(rows, mode);
+    if (developmentImport && ((developmentImport === 'synthetic_demo') !== (rows[0].datasetVersion === '0.0.0') ||
+        (rows[0].collectionClassification && rows[0].collectionClassification !== developmentImport) ||
+        (developmentImport === 'synthetic_demo' && rows.length > 1 && rows[0].collectionClassification !== 'synthetic_demo'))) {
+      fail('Synthetic imports require a separate synthetic workspace at dataset version 0.0.0.');
+    }
     if (mode === 'research' && datasetVersion && datasetVersion !== rows[0].datasetVersion) {
       fail('The configured dataset version differs from this workspace.');
     }
@@ -162,6 +180,7 @@ export async function openWorkspace({ path, mode, datasetVersion }) {
   function summary() {
     return {
       mode, revision: rows[0].revision, datasetVersion: rows[0].datasetVersion,
+      ...(developmentImport && !blindActive(rows) ? { developmentImport } : {}),
       records: recordsIn(rows).map(row => ({ id: row.id, name: row.name, phase: phase(row) })),
       sources: sourcesIn(rows).map(row => ({ source: row.source, notes: blindActive(rows) ? '' : row.notes })),
     };
@@ -230,12 +249,37 @@ export async function openWorkspace({ path, mode, datasetVersion }) {
     if (!isDeepStrictEqual(frozen(record), frozen(base))) fail('Captured inputs and source links are frozen after the first pass.');
   }
 
+  let importPreview;
+
   async function update(body) {
     if (!body || body.revision !== rows[0].revision) fail('Workspace changed in another tab. Reload before saving.', 409, 'stale_revision');
     const next = structuredClone(rows);
     const { action, id } = body;
     let result = {};
-    if (action === 'save-source') {
+    if (action === 'preview-import' || action === 'apply-import') {
+      if (!developmentImport || blindActive(next)) fail('Batch import is unavailable in this workspace state.');
+      let plan;
+      try {
+        plan = planImport(body.batch, { classification: developmentImport, datasetVersion: next[0].datasetVersion, rows: next,
+          registered: [...registered, ...await storage.exposure()].map(row => row.value) });
+      } catch {
+        fail('Batch validation could not complete.');
+      }
+      const { summary, batchDigest, additions } = plan;
+      if (action === 'preview-import') {
+        importPreview = summary.ready ? { token: randomUUID(), batchDigest, revision: rows[0].revision } : undefined;
+        return { summary, previewToken: importPreview?.token ?? null, revision: rows[0].revision };
+      }
+      if (!summary.ready || body.confirm !== true || !importPreview || body.previewToken !== importPreview.token ||
+          batchDigest !== importPreview.batchDigest || rows[0].revision !== importPreview.revision) {
+        fail('Import requires a fresh, conflict-free preview and explicit confirmation.', 409, 'import_preview_required');
+      }
+      importPreview = undefined;
+      if (!additions.length) return { summary, revision: rows[0].revision };
+      next[0].collectionClassification = developmentImport;
+      next.push(...additions);
+      result = { summary };
+    } else if (action === 'save-source') {
       if (blindActive(next)) fail('Finish the active blind pass before editing source notes or captures.');
       const source = body.source ?? {};
       if ((source.kind === 'illustrative') !== (mode === 'demo') ||
@@ -261,6 +305,7 @@ export async function openWorkspace({ path, mode, datasetVersion }) {
         history: [], blind: null, completed: null });
     } else if (action === 'export') {
       if (blindActive(next)) fail('Finish all blind passes before exporting.');
+      if (next[0].collectionClassification === 'synthetic_demo') fail('Synthetic import workspaces cannot export research data.');
       const records = completedIn(next);
       const linked = new Set(records.flatMap(linkIds));
       const sources = sourcesIn(next).map(row => row.source).filter(source => linked.has(source.source_id));
@@ -347,6 +392,7 @@ export async function openWorkspace({ path, mode, datasetVersion }) {
     next[0].revision++;
     await storage.write(next, rows);
     rows = next;
+    importPreview = undefined;
     return { ...result, revision: rows[0].revision };
   }
 
