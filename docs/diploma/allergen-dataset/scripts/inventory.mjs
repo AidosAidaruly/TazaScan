@@ -4,6 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { fields } from './record-checks.mjs';
 import { readJsonl, validateDataset } from './validate.mjs';
+import { hasAssistanceMarker, hasDirectAssistance } from './assistance-markers.mjs';
 
 const schema = 'tazascan-development-inventory-v1';
 const languages = ['en', 'ru', 'kk', 'mul', 'und'];
@@ -68,14 +69,17 @@ export function buildInventory(bundle, registered = []) {
   const issues = validateDataset({
     records, sources: asRows(bundle.sources, 'source-'),
     exposure: [...asRows(registered, 'registered-'), ...asRows(bundle.exposure, 'exposure-')], mode: 'working',
-    observeIdentity({ origin, group, identities: keys, matchesExposure }) {
-      identities.set(origin, { group, keys, matchesExposure });
+    observeIdentity({ origin, group, identities: keys, matchesExposure, assisted, registeredAssistance }) {
+      identities.set(origin, { group, keys, matchesExposure, assisted, registeredAssistance });
     },
   }).filter(issue => issue.code !== 'empty_dataset');
   if (issues.some(issue => /^(exposure-|registered-)/u.test(issue.origin))) {
     throw new InventoryInputError('Exposure register validation failed. Resolve the register before generating an inventory.');
   }
   const exposedFamilies = new Set([...identities.values()].filter(row => row.matchesExposure).map(row => row.group));
+  const assistedFamilies = new Set(bundle.records.filter(entry => entry.ai_assistance === 'assisted' ||
+    hasAssistanceMarker(entry.record)).map(entry => entry.record.group_id));
+  for (const { group, assisted } of identities.values()) if (assisted) assistedFamilies.add(group);
   const exposedKeys = new Set([...identities.values()].filter(row => row.matchesExposure).flatMap(row => row.keys));
   const issuesByOrigin = new Map();
   for (const issue of issues) {
@@ -122,6 +126,9 @@ export function buildInventory(bundle, registered = []) {
     const completeCells = new Set(array(record.ground_truth?.assessments).map(cell => `${cell?.category_id}/${cell?.statement}`)).size === 15;
     const status = record.annotation?.status;
     const first = array(record.annotation?.passes).some(pass => pass?.kind === 'first');
+    if ((hasDirectAssistance(record) || identity?.registeredAssistance) && entry.ai_assistance !== 'assisted') {
+      throw new InventoryInputError('Declared AI assistance conflicts with persisted annotation provenance.');
+    }
     const aiAssisted = entry.ai_assistance === 'assisted';
     const humanReviewed = ['reviewed', 'adjudicated'].includes(status) && !invalid && !lacksProvenance && completeCells && !aiAssisted;
     if (status === 'draft' && !first) totals.unsignedDrafts++;
@@ -134,7 +141,7 @@ export function buildInventory(bundle, registered = []) {
         ids.some(id => sources.get(id)?.completeness?.warnings !== 'complete')) totals.incompleteWarningCoverage++;
     if (!completeCells) totals.recordsWithUnassessedCells++;
     if (invalid) totals.recordsWithValidationFailures++;
-    if (humanReviewed && !synthetic && present(group) && array(record.ground_truth?.assessments).some(cell =>
+    if (humanReviewed && !synthetic && present(group) && !assistedFamilies.has(group) && array(record.ground_truth?.assessments).some(cell =>
       ['direct', 'precautionary'].includes(cell.statement) && ['present', 'absent_in_text'].includes(cell.status))) {
       reviewedFamilies.add(group);
     }

@@ -1,14 +1,11 @@
+import { supportsNegative } from './assessment-policy.mjs';
+
 const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 const statements = ['direct', 'precautionary', 'ambiguous'];
 export const fields = ['ingredientsTextOriginal', 'ingredientsTextRu', 'ingredients'];
 
 const cellKey = ({ category_id, statement }) => `${category_id}/${statement}`;
 const locationKey = ({ field, index, start, end }) => JSON.stringify([field, index, start, end]);
-const completenessFor = (quality, statement) => {
-  if (statement === 'direct') return quality.ingredients === 'complete';
-  if (statement === 'precautionary') return quality.warnings === 'complete';
-  return quality.ingredients === 'complete' && quality.warnings === 'complete';
-};
 
 export function checkRecord(record, categories, issue) {
   const { input, quality, ground_truth: truth, annotation } = record;
@@ -62,7 +59,7 @@ export function checkRecord(record, categories, issue) {
       const at = `/ground_truth/assessments (${key})`;
       if ((status === 'present') !== positives.has(key)) issue('contradictory_assessment', at);
       if (cells.has(key) && status === 'absent_in_text' &&
-          (!completenessFor(quality, statement) || quality.source_conflict !== 'none')) {
+          !supportsNegative(quality, statement)) {
         issue('unsupported_negative', at);
       }
     }

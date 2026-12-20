@@ -9,6 +9,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { captureBundle, prepareBatch } from '../collection/batch.mjs';
 import { createOpenFoodFacts } from '../collection/off.mjs';
+import { correctedSoy, syntheticDisclosures, syntheticProposals, syntheticWorkflowBatch } from '../fixtures/annotation-workflow.mjs';
 import { startServer } from './server.mjs';
 
 const chromeBinary = process.env.TAZASCAN_CHROME;
@@ -185,6 +186,134 @@ browserTest('previews and confirms a mocked collection batch through the existin
   tab.confirm(true);
   await tab.evaluate("click('Import drafts'); ready()");
   assert.match(await tab.evaluate('feedback()'), /Imported 2 unsigned drafts and 2 source captures/u);
+});
+
+browserTest('reviews and signs fictional Russian and Kazakh drafts, with exact evidence, navigation and blind isolation', async t => {
+  const path = await mkdtemp(join(scratch, 'workflow-'));
+  const batch = syntheticWorkflowBatch();
+  const local = await startServer({ path, mode: 'research', datasetVersion: '0.0.0', port: 0,
+    developmentImport: 'synthetic_demo', developmentAssistance: 'synthetic_demo' });
+  t.after(() => local.close());
+  const tab = await openTab(t, local.origin);
+  async function upload(selector, payload) {
+    await tab.evaluate(`(() => {
+      const transfer = new DataTransfer();
+      transfer.items.add(new File([${JSON.stringify(JSON.stringify(payload))}], 'synthetic.json', { type: 'application/json' }));
+      const file = document.querySelector(${JSON.stringify(selector)});
+      file.files = transfer.files;
+      file.dispatchEvent(new Event('change'));
+    })()`);
+  }
+  await upload('#batch-file', batch);
+  await tab.evaluate("click('Preview import'); ready()");
+  await tab.evaluate("click('Import drafts'); ready()");
+  assert.match(await tab.evaluate("byId('items').textContent"), /Russian.*0\/15.*Kazakh.*0\/15/su);
+  await tab.evaluate(`pick('${batch.entries[0].record.sample_id}'); ready()`);
+  const ignored = await tab.evaluate(`(() => {
+    const original = byId('evidence-text');
+    original.focus();
+    original.setSelectionRange(0, 2);
+    const event = new KeyboardEvent('keydown', { key: 'ArrowDown', altKey: true, bubbles: true, cancelable: true });
+    original.dispatchEvent(event);
+    return [event.defaultPrevented, original.selectionStart, original.selectionEnd];
+  })()`);
+  assert.deepEqual(ignored, [false, 0, 2]);
+  await tab.evaluate(`document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', altKey: true, bubbles: true })); ready()`);
+  assert.match(await tab.evaluate("byId('editor').querySelector('h1').textContent"), /Fictional KK/u);
+  await tab.evaluate(`document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', altKey: true, bubbles: true })); ready()`);
+  assert.match(await tab.evaluate("byId('editor').querySelector('h1').textContent"), /Fictional RU/u);
+
+  for (const [index, entry] of batch.entries.entries()) {
+    const id = entry.record.sample_id;
+    const disclosure = syntheticDisclosures[index];
+    await tab.evaluate(`setField('Record language', '${disclosure.language}'); pick('${id}'); ready()`);
+    assert.match(await tab.evaluate("byId('list-progress').textContent"), /1 of 2 records shown/u);
+    assert.match(await tab.evaluate("byId('progress-label').textContent"), /15 remaining/u);
+    assert.match(await tab.evaluate("byId('editor').textContent"), /Captured warning metadata/u);
+    const markup = await tab.evaluate("byId('proposal-panel').querySelector('pre').textContent");
+    const bundle = syntheticProposals('synthetic_demo', JSON.parse(markup), index);
+    await upload('[aria-label="Authorized proposal JSON"]', bundle);
+    await tab.evaluate("click('Import proposals'); ready()");
+    assert.doesNotMatch(await tab.evaluate("byId('proposal-panel').textContent"), /deliberately incorrect/u);
+    await tab.evaluate("click('View proposals'); ready()");
+    const milkSpan = bundle.proposals[0].evidence[0];
+    await tab.evaluate(`click('Show proposed mention [${milkSpan.start}, ${milkSpan.end})')`);
+    const selected = await tab.evaluate(`(() => {
+      const area = document.querySelector('[aria-label="Proposal original evidence"]');
+      return [area.selectionStart, area.selectionEnd, area.value.slice(area.selectionStart, area.selectionEnd)];
+    })()`);
+    assert.deepEqual(selected, [milkSpan.start, milkSpan.end, disclosure.milk]);
+    await tab.evaluate("click('Accept proposal'); ready()");
+    await tab.evaluate("click('Reject proposal'); ready()");
+    await tab.evaluate("click('Edit proposal'); setField('Corrected category', 'soy'); setField('Corrected statement', 'precautionary'); click('Remove proposed span')");
+    if (index === 0) {
+      tab.confirm(false);
+      await tab.evaluate(`setField('Record language', ''); click('Next'); ready()`);
+      assert.match(tab.dialogs.at(-1), /Discard unsaved/u);
+      assert.equal(await tab.evaluate("control('Corrected category').value"), 'soy');
+      assert.equal(await tab.evaluate("byId('batch-import').inert"), true);
+      tab.confirm(true);
+      await tab.evaluate(`setField('Record language', '${disclosure.language}')`);
+    }
+    const correction = correctedSoy(bundle, index);
+    for (const span of correction.evidence) {
+      const before = disclosure.text.slice(0, span.start).replaceAll('\r\n', '\n').length;
+      const end = before + span.quote.length;
+      await tab.evaluate(`(() => {
+        const role = document.querySelector('[aria-label="Proposed evidence role"]');
+        role.value = '${span.role}';
+        document.querySelector('[aria-label="Proposal original evidence"]').setSelectionRange(${before}, ${end});
+        click('Add selected proposal evidence');
+      })()`);
+    }
+    await tab.evaluate("click('Accept correction'); ready()");
+    assert.match(await tab.evaluate("byId('proposal-panel').textContent"), /corrected/u);
+    await tab.evaluate("click('Close proposal view'); ready()");
+    assert.doesNotMatch(await tab.evaluate("byId('proposal-panel').textContent"), /deliberately incorrect/u);
+    await tab.evaluate("click('Show qualifier in original')");
+    assert.equal(await tab.evaluate("byId('evidence-text').value.slice(byId('evidence-text').selectionStart, byId('evidence-text').selectionEnd)"),
+      disclosure.qualifier);
+    await tab.evaluate(`(() => {
+      document.querySelector('[aria-label="Select Milk Precautionary"]').checked = true;
+      document.querySelector('[aria-label="Assessment for selected cells"]').value = 'absent_in_text';
+      click('Apply to selected cells');
+    })()`);
+    assert.match(await tab.evaluate('feedback()'), /No cells were changed/u);
+    assert.match(await tab.evaluate("byId('progress-label').textContent"), /13 remaining/u);
+    await tab.evaluate(`(() => {
+      document.querySelector('[aria-label="Assessment for selected cells"]').value = 'not_assessable';
+      for (const box of byId('editor').querySelectorAll('td input[type=checkbox]')) {
+        const name = box.getAttribute('aria-label').slice(7);
+        box.checked = !document.querySelector('[aria-label="' + name + '"]').value;
+      }
+      click('Apply to selected cells');
+      click('Validate and preview');
+      return ready();
+    })()`);
+    assert.match(await tab.evaluate('feedback()'), /Structurally valid/u);
+    await tab.evaluate("setField('Reviewer pseudonym','ann-01'); setField('Pass date','2026-01-01'); click('Sign first pass'); ready()");
+    assert.match(await tab.evaluate('feedback()'), /Pass saved/u);
+    const record = await (await fetch(`${local.origin}/api/record?id=${id}`)).json();
+    assert.equal(record.history.length, 1);
+    assert.equal(record.record.input.ingredientsTextOriginal, disclosure.text);
+    assert.deepEqual(record.record.ground_truth.findings[1].evidence, correction.evidence);
+  }
+  await tab.evaluate("setField('Review status', 'review'); setField('Record language', ''); setField('Reviewer pseudonym','ann-01'); click('Start blind review'); ready()");
+  assert.match(await tab.evaluate('feedback()'), /Blind draft opened/u);
+  assert.match(await tab.evaluate("byId('progress-label').textContent"), /15 remaining/u);
+  assert.equal(await tab.evaluate('Boolean(byId("proposal-panel"))'), false);
+  assert.doesNotMatch(await tab.evaluate("byId('editor').textContent"), /deliberately incorrect|AI-assisted|Captured warning metadata/u);
+  const workspace = await (await fetch(`${local.origin}/api/workspace`)).json();
+  const hidden = await fetch(`${local.origin}/api/record?id=${batch.entries[0].record.sample_id}`);
+  assert.equal(hidden.status, 403);
+  for (const action of ['import-proposals', 'view-proposals', 'resolve-proposal']) {
+    const response = await fetch(`${local.origin}/api/action`, { method: 'POST',
+      headers: { Origin: local.origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, id: workspace.records[0].id, revision: workspace.revision, confirm: true }) });
+    assert.equal(response.status, 403);
+    assert.deepEqual(await response.json(), { error: 'Proposals are unavailable in this workspace state.' });
+  }
+  assert.ok(workspace.sources.every(item => !item.notes));
 });
 
 browserTest('renders only aggregate statistics from the separate authorized bundle', async t => {
