@@ -521,6 +521,16 @@ Pre-Defense 1 documented the existing MVP and the proposed allergen analysis req
 - [YouTrack Project](https://tazascan.youtrack.cloud/projects/TAZA)
 - [Pre-Defense 1 Documentation Task](https://tazascan.youtrack.cloud/issue/TAZA-12)
 
+## Academic Documentation — Capstone Project
+
+The PA1 repository documents cover problem definition, related work, and the proposed evaluation. They retain the current five-category rules-based MVP and record the decisions pending for independent research.
+
+- [Project charter](docs/project-charter.md) and [project proposal with preliminary interviews](docs/project-proposal.md)
+- [Literature review and IEEE references](docs/literature-review.md)
+- [Existing system comparison](docs/existing-system-comparison.md) and [technology comparison](docs/technology-comparison.md)
+- [Scope and success criteria](docs/scope-and-success-criteria.md) and [evaluation plan](docs/evaluation-plan.md)
+- [AI Use Statement](docs/ai-use-statement.md) and [AI prompt log](docs/ai-log.md)
+
 ## Disclaimer
 
 TazaScore and product insights are informational. TazaScore is a project-specific score separate from official Nutri-Score and does not represent a percentage of how healthy a product is. Nutrition, ingredient, image, and certification information can be incomplete. Allergen results cannot establish product safety or replace medical advice. Verify the current package and seek professional guidance where appropriate.
