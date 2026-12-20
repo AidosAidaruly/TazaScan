@@ -7,6 +7,8 @@ import { basename, dirname, join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import { captureBundle, prepareBatch } from '../collection/batch.mjs';
+import { createOpenFoodFacts } from '../collection/off.mjs';
 import { startServer } from './server.mjs';
 
 const chromeBinary = process.env.TAZASCAN_CHROME;
@@ -154,6 +156,36 @@ async function openTab(t, origin) {
 
 const sample = 'browser-race-draft';
 const sourceId = 'browser-race-source';
+
+browserTest('previews and confirms a mocked collection batch through the existing editor', async t => {
+  const path = await mkdtemp(join(scratch, 'workspace-'));
+  const fixture = JSON.parse(await readFile(new URL('../fixtures/collection-mock.json', import.meta.url), 'utf8'));
+  const plan = JSON.parse(await readFile(new URL('../fixtures/collection-plan.json', import.meta.url), 'utf8'));
+  const off = createOpenFoodFacts({ userAgent: 'SyntheticTest/1 (https://example.invalid)', now: () => Date.parse(fixture.retrieved_at),
+    fetcher: async () => new Response(JSON.stringify({ products: fixture.products, count: 2 })) });
+  const { batch } = prepareBatch(captureBundle('synthetic_demo', await off.search({ country: 'en:kazakhstan' })), plan);
+  const local = await startServer({ path, mode: 'research', datasetVersion: '0.0.0', developmentImport: 'synthetic_demo', port: 0 });
+  t.after(() => local.close());
+  const tab = await openTab(t, local.origin);
+  await tab.evaluate(`(() => {
+    const bundle = ${JSON.stringify(JSON.stringify(batch))};
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([bundle], 'synthetic-batch.json', { type: 'application/json' }));
+    byId('batch-file').files = transfer.files;
+    byId('batch-file').dispatchEvent(new Event('change'));
+    click('Preview import');
+  })()`);
+  await tab.evaluate('ready()');
+  assert.match(await tab.evaluate("byId('batch-summary').textContent"), /2 drafts, 2 sources, 0 already imported/u);
+  assert.doesNotMatch(await tab.evaluate("byId('batch-summary').textContent"), /Fictional cereal|0000000000017/u);
+  assert.match(await tab.evaluate("byId('items').textContent"), /No matches/u);
+  tab.confirm(false);
+  await tab.evaluate("click('Import drafts'); ready()");
+  assert.match(await tab.evaluate("byId('items').textContent"), /No matches/u);
+  tab.confirm(true);
+  await tab.evaluate("click('Import drafts'); ready()");
+  assert.match(await tab.evaluate('feedback()'), /Imported 2 unsigned drafts and 2 source captures/u);
+});
 
 browserTest('renders only aggregate statistics from the separate authorized bundle', async t => {
   const path = await mkdtemp(join(scratch, 'workspace-'));

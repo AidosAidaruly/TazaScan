@@ -26,6 +26,15 @@
     </aside>
     <div class="main-pane">
       <p class="notice" id="demo-notice" hidden>Synthetic examples only. This workspace is ineligible for experimental evaluation.</p>
+      <details id="batch-import" class="card stack" hidden>
+        <summary>Import development drafts</summary>
+        <label class="control">Authorized collection bundle <input id="batch-file" type="file" accept=".json,application/json"></label>
+        <div class="actions">
+          <button id="preview-batch" type="button">Preview import</button>
+          <button id="apply-batch" type="button" disabled>Import drafts</button>
+        </div>
+        <div id="batch-summary" role="status"></div>
+      </details>
       <details id="inventory" class="card" hidden>
         <summary>Authorized development inventory</summary>
         <div id="inventory-statistics"></div>

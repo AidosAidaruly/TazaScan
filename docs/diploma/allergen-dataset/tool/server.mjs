@@ -38,13 +38,13 @@ async function requestBody(request) {
   return JSON.parse(text + decoder.decode());
 }
 
-export async function startServer({ path, mode, datasetVersion, port = 4313, inventoryInput }) {
+export async function startServer({ path, mode, datasetVersion, port = 4313, inventoryInput, developmentImport }) {
   if (inventoryInput !== undefined && mode !== 'research') throw new InventoryInputError('The inventory view requires research mode.');
   // Validate the separate authorized bundle before opening the annotation workspace.
   const inventory = inventoryInput === undefined ? null : await readAuthorizedInventory(inventoryInput);
   const staticFiles = new Map(await Promise.all([...assets].map(async ([route, [file, type]]) =>
     [route, { type, data: await readFile(new URL(file, import.meta.url)) }])));
-  const workspace = await openWorkspace({ path, mode, datasetVersion });
+  const workspace = await openWorkspace({ path, mode, datasetVersion, developmentImport });
   let origin;
   const server = createServer({ requestTimeout: 15000 }, async (request, response) => {
     try {
@@ -112,13 +112,14 @@ async function main() {
   const { values } = parseArgs({ options: {
     workspace: { type: 'string' }, demo: { type: 'boolean' }, 'dataset-version': { type: 'string' },
     port: { type: 'string', default: '4313' }, 'authorized-development-input': { type: 'string' },
+    'development-import': { type: 'string' },
   } });
   if (!/^\d{1,5}$/u.test(values.port) || Number(values.port) > 65535) throw new Error('Invalid port.');
   const mode = values.demo ? 'demo' : 'research';
   let local;
   try {
     local = await startServer({ mode, path: values.workspace, datasetVersion: values['dataset-version'], port: Number(values.port),
-      inventoryInput: values['authorized-development-input'] });
+      inventoryInput: values['authorized-development-input'], developmentImport: values['development-import'] });
   } catch (error) {
     if (values['authorized-development-input'] && !(error instanceof InventoryInputError)) {
       throw new Error('Could not open the authorized inventory or annotation workspace.');

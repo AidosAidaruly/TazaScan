@@ -8,6 +8,8 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { readJsonl, validateDataset } from '../scripts/validate.mjs';
+import { captureBundle, prepareBatch } from '../collection/batch.mjs';
+import { digest, manualCapture } from '../collection/candidates.mjs';
 import { applyTextareaEdit, evidenceFromSelection, invalidateEvidence, newRecord, replaceSelection, setAssessment } from './model.mjs';
 import { startServer } from './server.mjs';
 import { workspacePath } from './storage.mjs';
@@ -39,10 +41,10 @@ async function temporary(t, beforeCleanup = async () => {}) {
   return path;
 }
 
-async function setup(t, mode = 'research') {
+async function setup(t, mode = 'research', options = {}) {
   let workspace;
   const path = await temporary(t, async () => { if (workspace) await workspace.close(); });
-  workspace = await openWorkspace({ path, mode, datasetVersion: '0.1.0' });
+  workspace = await openWorkspace({ path, mode, datasetVersion: '0.1.0', ...options });
   return {
     get workspace() { return workspace; }, path,
     async close() {
@@ -424,4 +426,110 @@ test('shutdown closes a held browser connection and releases the synthetic works
   } finally {
     socket.destroy();
   }
+});
+
+function syntheticBatch(overrides = {}, decision = {}) {
+  const capture = manualCapture({ kind: 'manufacturer', locator: 'synthetic-collection-capture',
+    url: 'https://example.invalid/synthetic-batch-private', retrieved_at: date, name: 'Private synthetic collection name',
+    language: 'ru', original_text: 'Синтетический рис. 🥣\r\nТолько учебный пример.',
+    ingredient_coverage: 'complete', warning_coverage: 'unknown', rights: { status: 'pending', basis: 'Invented for a synthetic test.' },
+    ...overrides });
+  return prepareBatch(captureBundle('synthetic_demo', [capture]), { dataset_version: '0.0.0', decisions: [
+    { index: 1, family_id: 'synthetic-collection-family', exposure_status: 'screened_no_known_exposure', confirm_review_flags: true, ...decision },
+  ] }).batch;
+}
+
+test('batch previews are read-only and only a confirmed, current preview can atomically import and repeat', async t => {
+  const ctx = await setup(t, 'research', { datasetVersion: '0.0.0', developmentImport: 'synthetic_demo' });
+  const batch = syntheticBatch();
+  const file = join(ctx.path, 'workspace.jsonl');
+  const initial = await readFile(file, 'utf8');
+  const preview = await ctx.act('preview-import', { batch });
+  assert.deepEqual([preview.summary.additions, preview.summary.newSources], [1, 1]);
+  assert.equal(await readFile(file, 'utf8'), initial);
+  assert.doesNotMatch(JSON.stringify(preview), /private|Синтетический|synthetic-collection-family|capture-|example\.invalid/iu);
+  await assert.rejects(ctx.act('apply-import', { batch, previewToken: preview.previewToken }), /explicit confirmation/u);
+  await ctx.act('create', { id: 'synthetic-unrelated-draft', name: 'Synthetic draft' });
+  await assert.rejects(ctx.act('apply-import', { batch, previewToken: preview.previewToken, confirm: true, revision: preview.revision }),
+    { code: 'stale_revision' });
+  const fresh = await ctx.act('preview-import', { batch });
+  const imported = await ctx.act('apply-import', { batch, previewToken: fresh.previewToken, confirm: true });
+  assert.equal(imported.summary.additions, 1);
+  const id = batch.entries[0].record.sample_id;
+  assert.deepEqual(ctx.workspace.display(id).record, batch.entries[0].record);
+  assert.ok(ctx.workspace.summary().sources[0].notes.includes(batch.entries[0].capture_hash));
+  const again = await ctx.act('preview-import', { batch });
+  assert.equal(again.summary.alreadyImported, 1);
+  const repeat = await ctx.act('apply-import', { batch, previewToken: again.previewToken, confirm: true });
+  assert.equal(repeat.revision, imported.revision);
+  await assert.rejects(ctx.act('export'), /Synthetic import workspaces/u);
+});
+
+test('a failed batch write leaves the old snapshot, revision, and record set intact', async t => {
+  const ctx = await setup(t, 'research', { datasetVersion: '0.0.0', developmentImport: 'synthetic_demo' });
+  const batch = syntheticBatch();
+  const file = join(ctx.path, 'workspace.jsonl');
+  const prior = await readFile(file, 'utf8');
+  const preview = await ctx.act('preview-import', { batch });
+  await mkdir(join(ctx.path, 'workspace.previous.jsonl'));
+  await assert.rejects(ctx.act('apply-import', { batch, previewToken: preview.previewToken, confirm: true }), /ordinary private file/u);
+  assert.equal(await readFile(file, 'utf8'), prior);
+  assert.equal(ctx.workspace.summary().revision, preview.revision);
+  assert.equal(ctx.workspace.summary().records.length, 0);
+  assert.equal(ctx.workspace.summary().sources.length, 0);
+});
+
+test('a commit requires a server-issued preview for the exact bundle at its current revision', async t => {
+  const ctx = await setup(t, 'research', { datasetVersion: '0.0.0', developmentImport: 'synthetic_demo' });
+  const batch = syntheticBatch();
+  const attempt = (value, previewToken) => ctx.act('apply-import', { batch: value, previewToken, confirm: true });
+  await assert.rejects(attempt(batch, digest([0, batch])), { code: 'import_preview_required' });
+  const first = await ctx.act('preview-import', { batch });
+  const revised = syntheticBatch({ name: 'Different synthetic name' });
+  await assert.rejects(attempt(revised, first.previewToken), { code: 'import_preview_required' });
+  const latest = await ctx.act('preview-import', { batch });
+  await assert.rejects(attempt(batch, first.previewToken), { code: 'import_preview_required' });
+  await attempt(batch, latest.previewToken);
+  await assert.rejects(attempt(batch, latest.previewToken), { code: 'import_preview_required' });
+});
+
+test('batch replays preserve signed records, and an active blind pass blocks both batch actions', async t => {
+  const ctx = await setup(t, 'research', { datasetVersion: '0.0.0', developmentImport: 'synthetic_demo' });
+  const batch = syntheticBatch();
+  let preview = await ctx.act('preview-import', { batch });
+  await ctx.act('apply-import', { batch, previewToken: preview.previewToken, confirm: true });
+  const { sample_id: id } = batch.entries[0].record;
+  const record = structuredClone(ctx.workspace.display(id).record);
+  for (const category of schema.definitions.category.enum) for (const statement of schema.definitions.statement.enum) {
+    setAssessment(record, category, statement, 'not_assessable');
+  }
+  await ctx.act('finish-first', recordBody(record, { id }));
+  const signed = structuredClone(ctx.workspace.display(id));
+  preview = await ctx.act('preview-import', { batch });
+  await ctx.act('apply-import', { batch, previewToken: preview.previewToken, confirm: true });
+  assert.deepEqual(ctx.workspace.display(id), signed);
+  const prohibited = structuredClone(batch);
+  prohibited.entries[0].record.split = 'test';
+  assert.equal((await ctx.act('preview-import', { batch: prohibited })).summary.ready, false);
+  await ctx.act('begin-review', { id, kind: 'second', reviewer, date });
+  await assert.rejects(ctx.act('preview-import', { batch }), /unavailable/u);
+  await assert.rejects(ctx.act('apply-import', { batch, previewToken: preview.previewToken, confirm: true }), /unavailable/u);
+});
+
+test('an existing capture blocks cross-source duplicates and propagates declared family exposure', async t => {
+  const ctx = await setup(t, 'research', { datasetVersion: '0.0.0', developmentImport: 'synthetic_demo' });
+  const batch = syntheticBatch({}, { exposure_status: 'development_exposed' });
+  const preview = await ctx.act('preview-import', { batch });
+  await ctx.act('apply-import', { batch, previewToken: preview.previewToken, confirm: true });
+  const before = await readFile(join(ctx.path, 'workspace.jsonl'), 'utf8');
+  const conflict = syntheticBatch({ kind: 'physical_label', locator: 'other-synthetic-capture' }, {
+    exposure_status: 'development_exposed', family_id: 'another-family',
+  });
+  const duplicate = await ctx.act('preview-import', { batch: conflict });
+  assert.equal(duplicate.summary.ready, false);
+  assert.equal(duplicate.summary.issues.duplicate_label, 1);
+  const related = syntheticBatch({ locator: 'different-variant', url: 'https://example.invalid/example-variant',
+    original_text: 'Different fictional disclosure.' });
+  assert.deepEqual((await ctx.act('preview-import', { batch: related })).summary.issues, { exposure_declaration_conflict: 1 });
+  assert.equal(await readFile(join(ctx.path, 'workspace.jsonl'), 'utf8'), before);
 });

@@ -16,9 +16,9 @@ const validateSource = ajv.getSchema(`${schema.$id}#/definitions/source`);
 const validateExposure = ajv.getSchema(`${schema.$id}#/definitions/exposure`);
 const modes = ['working', 'illustrative', 'release'];
 
-const barcodeKey = barcode => `barcode:${barcode.padStart(14, '0')}`;
+export const barcodeKey = barcode => `barcode:${barcode.padStart(14, '0')}`;
 
-function labelKeys(texts, arrays) {
+export function labelKeys(texts, arrays) {
   const normalize = text => text.normalize('NFC').toLowerCase().replace(/[\s\p{White_Space}]+/gu, ' ').trim();
   return [
     ...texts.filter(text => text !== null).map(text => [text]),
@@ -28,7 +28,7 @@ function labelKeys(texts, arrays) {
     .map(values => `label:${createHash('sha256').update(JSON.stringify(values)).digest('hex')}`);
 }
 
-function exposureKeys(entry) {
+export function exposureKeys(entry) {
   return [
     ...entry.barcodes.map(barcodeKey),
     ...entry.product_ids.map(id => `product:${id}`),

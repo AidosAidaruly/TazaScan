@@ -30,6 +30,7 @@ let evidenceTarget;
 let captureField;
 let captureIndex = 0;
 let captureRole = 'mention';
+let batchPreview;
 
 function node(tag, attributes, ...children) {
   const element = document.createElement(tag);
@@ -170,6 +171,8 @@ function renderInventory(inventory) {
 
 function renderNav() {
   $('demo-notice').hidden = workspace.mode !== 'demo';
+  $('batch-import').hidden = !workspace.developmentImport;
+  if (batchPreview && (!workspace.developmentImport || batchPreview.revision !== workspace.revision)) clearBatchPreview();
   renderInventory(workspace.inventory);
   $('workspace-summary').textContent = `${workspace.mode === 'demo' ? 'Synthetic demo' : 'Private research'} · ` +
     `${workspace.records.length} records · ${workspace.sources.length} captures`;
@@ -750,6 +753,53 @@ $('records-tab').addEventListener('click', () => switchView('records'));
 $('sources-tab').addEventListener('click', () => switchView('sources'));
 $('search').addEventListener('input', () => { if (workspace) renderNav(); });
 $('create').addEventListener('click', () => { if (workspace) newItem(); });
+
+function clearBatchPreview() {
+  batchPreview = undefined;
+  $('apply-batch').disabled = true;
+  $('batch-summary').replaceChildren();
+}
+
+$('batch-file').addEventListener('change', clearBatchPreview);
+$('preview-batch').addEventListener('click', () => {
+  if (busy || !workspace?.developmentImport || dirty || workflowDirty) return;
+  const file = $('batch-file').files[0];
+  if (!file || !/\.json$/iu.test(file.name) || file.size > 2 * 1024 * 1024) {
+    message('Choose a prepared JSON bundle under 2 MiB.', [], true);
+    return;
+  }
+  clearBatchPreview();
+  run(async () => {
+    let batch;
+    try { batch = JSON.parse(await file.text()); } catch { throw Error('The collection bundle is invalid JSON.'); }
+    if ($('batch-file').files[0] !== file) return;
+    const preview = await post('preview-import', workspace.revision, { batch });
+    if ($('batch-file').files[0] !== file) return;
+    const { summary } = preview;
+    $('batch-summary').replaceChildren(note(summary.ready
+      ? `${summary.additions} drafts, ${summary.newSources} sources, ${summary.alreadyImported} already imported.`
+      : 'The whole batch is blocked. Resolve these issues before importing.'),
+    node('ul', null, Object.entries(summary.issues).map(([code, count]) => node('li', null, `${label(code)} (${count})`))));
+    if (summary.ready && summary.additions) {
+      batchPreview = { batch, revision: preview.revision, previewToken: preview.previewToken };
+      $('apply-batch').disabled = false;
+    }
+  });
+});
+
+$('apply-batch').addEventListener('click', () => {
+  if (busy || !batchPreview || dirty || workflowDirty ||
+      !window.confirm('Import these unsigned development drafts and source captures?')) return;
+  const { batch, revision, previewToken } = batchPreview;
+  clearBatchPreview();
+  run(async () => {
+    const { summary } = await post('apply-import', revision, { batch, previewToken, confirm: true });
+    $('batch-file').value = '';
+    await reloadActive();
+    message(`Imported ${summary.additions} unsigned drafts and ${summary.newSources} source captures.`);
+  });
+});
+
 $('export').addEventListener('click', () => {
   if (!workspace || dirty || !window.confirm('Export validated saved records and their linked sources inside this private workspace?')) {
     if (dirty) message('Save or discard draft changes before exporting.');
