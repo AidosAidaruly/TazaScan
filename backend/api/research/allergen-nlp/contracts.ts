@@ -1,4 +1,5 @@
 import type { AllergenAnalysisInput, AllergenEvidenceLocation } from '../../src/allergens/types';
+import type { SnapshotQuality } from './hybrid/contracts';
 
 export const categories = ['milk', 'soy', 'egg', 'gluten_cereals', 'peanut'] as const;
 export const statements = ['direct', 'precautionary', 'ambiguous'] as const;
@@ -63,8 +64,9 @@ export type Fixture = {
   readonly language: Language;
   readonly scenarios: readonly string[];
   readonly input: AllergenAnalysisInput;
+  readonly quality?: SnapshotQuality;
   readonly expected: readonly Finding[];
-  /** Cells with sufficient source coverage for this synthetic engineering check. */
+  /** Cells with sufficient source coverage for this development evaluation. */
   readonly assessable: readonly Cell[];
 };
 

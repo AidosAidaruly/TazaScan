@@ -187,7 +187,7 @@ export async function runRepresentations(fixtures: readonly Fixture[], artifactD
       const fixture = fixtures[index++]!;
       const language = selectLanguage(request.input);
       if (contextStudy) {
-        const result = createHybridSnapshot(request.input);
+        const result = createHybridSnapshot(request.input, fixture.quality);
         describeContext = result.status === 'valid' ? collectContexts(result.snapshot) : undefined;
       }
       record = { id: fixture.id, language, config: representation(arm, language), submitted: [], ranks: [], rawBatchCount: 0 };

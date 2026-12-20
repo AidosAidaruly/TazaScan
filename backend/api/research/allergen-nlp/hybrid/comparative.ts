@@ -83,7 +83,7 @@ async function evaluateFixture(fixture: Fixture, semantic: SemanticDetector, ran
     const blank: CaseResult = { id, candidates: [], proposals: [], findings: [], diagnostics: [], rejectedPredictions: 0,
       inference: null, outcome: { status: 'ok' } };
     const bStart = performance.now();
-    const snapshot = createHybridSnapshot(input);
+    const snapshot = createHybridSnapshot(input, fixture.quality);
     let B: CaseResult = { ...blank, outcome: { status: 'failed', failure: 'unavailable' } };
     if (production.native?.status === 'insufficient_data') B = { ...blank, outcome: { status: 'no_input' } };
     else if (snapshot.status === 'valid' && production.native) {
@@ -106,7 +106,8 @@ async function evaluateFixture(fixture: Fixture, semantic: SemanticDetector, ran
       } } : {}),
     });
     const fusionStart = performance.now();
-    const integrated = await fusion.analyze({ input, signal: AbortSignal.timeout(30_000) });
+    const integrated = await fusion.analyze({ input, ...(fixture.quality ? { quality: fixture.quality } : {}),
+      signal: AbortSignal.timeout(30_000) });
     const hybridMs = performance.now() - fusionStart;
     observe?.(fixture, integrated);
     if (!isDeepStrictEqual(B, projectionRow(blank, integrated.referenceOnly)) &&
