@@ -116,7 +116,7 @@ export async function openStorage(path, mode) {
       if (previous) await replace(root, backup, jsonl(previous));
       await replace(root, filename, jsonl(rows));
     },
-    async export(records, sources) {
+    async export(records, sources, exposureRows = []) {
       const id = randomUUID();
       const temporary = join(root, `.export-${id}`);
       const name = `export-${id}`;
@@ -124,10 +124,12 @@ export async function openStorage(path, mode) {
       try {
         await writeNew(join(temporary, 'records.jsonl'), jsonl(records));
         await writeNew(join(temporary, 'source-manifest.jsonl'), jsonl(sources));
+        if (exposureRows.length) await writeNew(join(temporary, exposure), jsonl(exposureRows));
         await rename(temporary, join(root, name));
       } catch (error) {
         await removeIfPresent(join(temporary, 'records.jsonl'));
         await removeIfPresent(join(temporary, 'source-manifest.jsonl'));
+        await removeIfPresent(join(temporary, exposure));
         await rmdir(temporary);
         throw error;
       }

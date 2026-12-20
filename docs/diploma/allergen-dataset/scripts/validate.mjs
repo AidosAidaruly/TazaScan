@@ -5,6 +5,8 @@ import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { checkRecord, fields } from './record-checks.mjs';
+import { assistedRecordKey, hasAssistanceMarker, hasDirectAssistance, invalidAssistanceMarker,
+  isAssistanceExposure } from './assistance-markers.mjs';
 
 // Use the Draft 7 validator already locked by the backend ESLint toolchain.
 const requireBackend = createRequire(new URL('../../../../backend/api/package.json', import.meta.url));
@@ -74,6 +76,8 @@ export function validateDataset({ records, sources, exposure, mode, observeIdent
   }
 
   const exposed = new Set();
+  const assistanceExposed = new Set();
+  const assistedSamples = new Set();
   const exposureIds = new Set();
   for (const { value: entry, origin } of structurallyValid(exposure, validateExposure, 'exposure')) {
     if (exposureIds.has(entry.exposure_id)) add(origin, 'duplicate_exposure_id');
@@ -82,6 +86,10 @@ export function validateDataset({ records, sources, exposure, mode, observeIdent
     if (entry.kind === 'product' && keys.length === 0) add(origin, 'missing_exposure_identity');
     // Verified and candidate matches both require clearance before holdout use.
     for (const key of keys) exposed.add(key);
+    if (isAssistanceExposure(entry)) {
+      for (const key of keys) assistanceExposed.add(key);
+      for (const item of entry.provenance) if (item.startsWith('record:')) assistedSamples.add(item);
+    }
   }
 
   if (records.length === 0) add('dataset', 'empty_dataset');
@@ -89,8 +97,10 @@ export function validateDataset({ records, sources, exposure, mode, observeIdent
   const groupSplits = new Map();
   const byIdentity = new Map();
   const exposedGroups = new Set();
+  const assistedGroups = new Set();
   const versions = new Set();
   const tests = [];
+  const validations = [];
   for (const { value: record, origin } of structurallyValid(records, validateRecord, 'record')) {
     const issue = (code, at) => add(origin, code, at);
     versions.add(record.dataset_version);
@@ -105,12 +115,20 @@ export function validateDataset({ records, sources, exposure, mode, observeIdent
       groupSplits.set(group, split);
     }
     if (split === 'test') tests.push({ group, issue });
+    if (split === 'validation') validations.push({ group, issue });
     const identities = recordKeys(record, bySourceId, issue);
-    const matchesExposure = exposed.has(`group:${group}`) || identities.some(key => exposed.has(key));
+    const registeredAssistance = assistedSamples.has(assistedRecordKey(record.sample_id));
+    const malformedMarker = invalidAssistanceMarker(record);
+    if (malformedMarker) issue('invalid_assistance_marker', '/annotation/notes');
+    if (registeredAssistance && !hasDirectAssistance(record)) issue('missing_assistance_marker', '/annotation/notes');
+    const assisted = registeredAssistance || malformedMarker || hasAssistanceMarker(record) || assistanceExposed.has(`group:${group}`) ||
+      identities.some(key => assistanceExposed.has(key));
+    if (assisted) assistedGroups.add(group);
+    const matchesExposure = assisted || exposed.has(`group:${group}`) || identities.some(key => exposed.has(key));
     if (matchesExposure) {
       exposedGroups.add(group);
     }
-    observeIdentity?.({ origin, group, identities, matchesExposure });
+    observeIdentity?.({ origin, group, identities, matchesExposure, assisted, registeredAssistance });
     for (const key of identities) {
       if (byIdentity.has(key) && byIdentity.get(key) !== group) issue('identity_group_conflict', '/group_id');
       byIdentity.set(key, group);
@@ -119,6 +137,9 @@ export function validateDataset({ records, sources, exposure, mode, observeIdent
   if (versions.size > 1) add('dataset', 'mixed_dataset_versions');
   for (const { group, issue } of tests) {
     if (exposedGroups.has(group)) issue('exposed_test_group', '/split');
+  }
+  for (const { group, issue } of validations) {
+    if (assistedGroups.has(group)) issue('assisted_non_development_group', '/split');
   }
   return issues;
 }

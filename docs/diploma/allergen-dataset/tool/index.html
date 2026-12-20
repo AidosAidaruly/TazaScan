@@ -20,6 +20,18 @@
         <button type="button" id="sources-tab" aria-pressed="false">Sources</button>
       </div>
       <label class="control">Search records or sources <input id="search" type="search" placeholder="Name, ID, or status"></label>
+      <div id="record-filters" class="stack">
+        <label class="control">Review status <select id="status-filter">
+          <option value="">All statuses</option><option value="draft">Unsigned drafts</option>
+          <option value="review">Awaiting review or reconciliation</option><option value="finished">Reviewed or adjudicated</option>
+        </select></label>
+        <label class="control">Record language <select id="language-filter">
+          <option value="">All languages</option><option value="en">English</option><option value="ru">Russian</option>
+          <option value="kk">Kazakh</option><option value="mul">Mixed</option><option value="und">Unknown</option>
+          <option value="other">Other</option>
+        </select></label>
+        <small id="list-progress" role="status"></small>
+      </div>
       <button type="button" class="primary" id="create">New record</button>
       <ul id="items" class="items"></ul>
       <button type="button" id="export">Export validated JSONL</button>

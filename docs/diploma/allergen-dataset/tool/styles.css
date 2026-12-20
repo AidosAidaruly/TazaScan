@@ -102,6 +102,8 @@ progress { accent-color: var(--green); width: 160px; max-width: 48%; }
 table { width: 100%; border-collapse: collapse; text-align: left; }
 th, td { padding: 5px 5px; border-bottom: 1px solid var(--line); font-size: .84rem; }
 td select { padding: 5px 3px; font-size: .82rem; min-width: 107px; }
+.unassessed { background: var(--warm); }
+.actions > select { width: auto; }
 tbody tr:last-child > * { border-bottom: 0; }
 summary { cursor: pointer; font-weight: 650; }
 details[open] > summary { margin-bottom: 12px; }
