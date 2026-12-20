@@ -14,6 +14,7 @@ TAZA-13 prepares the annotation infrastructure for the diploma *Development of a
 | [Safe pilot inventory and workspace readiness](PILOT-INVENTORY.md) | Aggregate counts for separately authorized development data and the private workspace restart procedure |
 | [Development collection and batch import](COLLECTION-IMPORT.md) | Bounded source acquisition, family screening, approved preparation, and synthetic import demonstration |
 | [Development annotation workflow](ANNOTATION-WORKFLOW.md) | Batch navigation, exact evidence, individual proposal review, and assistance exposure |
+| [Safe development benchmark export](BENCHMARK-EXPORT.md) | Authorized annotation data, separate assistance cohorts, exact evidence, and validated benchmark shards |
 | [Annotation guidelines](annotation-guidelines.md) | Label decisions, evidence conventions, and human workflow |
 | [Evaluation methodology](../allergen-evaluation-methodology.md) | The provisional experiment and reporting protocol |
 

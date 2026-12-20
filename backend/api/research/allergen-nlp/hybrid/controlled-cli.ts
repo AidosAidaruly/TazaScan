@@ -61,6 +61,7 @@ async function main() {
   const { values } = parseArgs({ options: {
     'artifact-dir': { type: 'string' }, 'runtime-dir': { type: 'string' }, 'history-dir': { type: 'string' },
     'context-checkpoint': { type: 'string' }, 'reviewed-development': { type: 'string' }, output: { type: 'string' },
+    'allow-assisted-development': { type: 'boolean' },
   } });
   const { 'artifact-dir': artifactDir, 'runtime-dir': runtimeDir, 'history-dir': historyDir,
     'context-checkpoint': checkpointPath, 'reviewed-development': reviewed, output } = values;
@@ -81,7 +82,9 @@ async function main() {
   ]);
   const development = reviewed ? parseDevelopmentDataset(await readJson(reviewed)) : null;
   if (development) {
-    assert.equal(development.data.classification, 'human_reviewed_development');
+    assert.ok(development.data.classification === 'human_reviewed_development' ||
+      (values['allow-assisted-development'] && development.data.classification === 'assistance_exposed_reviewed_development'),
+    'Use a reviewed development shard. Assisted shards require --allow-assisted-development');
     const families = new Set(development.data.records.map(record => record.provenance.familyId));
     assert.equal(families.size, development.data.records.length, 'Use one example per declared development family');
   }
@@ -112,6 +115,7 @@ async function main() {
     frozen: { fixtureHash, classification: 'exposed-synthetic-development', ...frozen },
     smoke: { count: smokeFixtures.length, fixtureHash: hash(smokeFixtures), classification: 'authored-synthetic-unassessed', ...smoke },
     reviewedDevelopment: development && extra ? { datasetId: development.data.datasetId, inputHash: hash(development.data),
+      classification: development.data.classification,
       provenance: development.data.records.map(({ id, provenance, reviewStatus, exposureStatus }) =>
         ({ id, provenance, reviewStatus, exposureStatus })), ...extra } : null,
   };
