@@ -1,8 +1,10 @@
 # TazaScan
 
-TazaScan is a food-product information application designed for consumers in Kazakhstan. It combines barcode scanning, text and photo-assisted search, nutrition and ingredient presentation, product submissions, and an explainable food-profile score in one mobile workflow. A separate web administration panel supports product curation, score previews, images, moderation, and halal certification evidence.
+TazaScan is a Kazakhstan-focused food information app with a Russian and Kazakh consumer interface. Barcode scanning, text search, and OCR-assisted photo search help users find products and view nutrition, ingredients, TazaScore, Nutri-Score when available, Halal Check, and potential allergen mentions. A separate web administration panel supports product curation, score previews, images, submission moderation, and halal certification evidence.
 
-TazaScore is an informational food-profile score. It is not a medical diagnosis, an official Nutri-Score value, or a percentage of how "healthy" a product is.
+The application uses deterministic rules for allergen detection. The Software Engineering diploma project explores whether multilingual natural language processing (NLP) and evidence fusion can improve on those rules through a separate offline research workflow.
+
+[Core features](#core-features) · [Allergen detection](#allergen-detection) · [Hybrid NLP research](#hybrid-nlp-research) · [Dataset pipeline](#research-dataset-pipeline) · [Local setup](#running-the-project-locally) · [Documentation](#documentation)
 
 ## Project Status
 
@@ -12,9 +14,11 @@ TazaScan is a functional MVP and beta candidate under active development. The re
 - a React administration panel;
 - a Node.js/Express REST API backed by PostgreSQL and Prisma;
 - tested legacy, standards-based Nutri-Score, TazaScore, and Halal Check calculation paths;
-- controlled Open Food Facts import and data-quality tooling.
+- rule-based allergen analysis in the public API and Flutter Product Details;
+- controlled Open Food Facts import and data-quality tooling;
+- an offline NLP benchmark and a separate research dataset collection, annotation, and export workflow.
 
-The core local workflows are implemented and automated tests pass in the latest completed repository audit. TazaScore v1.1, partial-data safeguards, Open Food Facts ingestion, OCR, and Halal Check are still beta features that require broader real-product and real-device validation. The project is not yet production-ready: hosting, durable object storage, monitoring, backup operations, store signing, and full end-to-end testing remain open.
+The core workflows run locally. Broader real-product and device validation, public hosting, durable object storage, monitoring, backup operations, and store signing remain open.
 
 ## Core Features
 
@@ -24,6 +28,7 @@ The core local workflows are implemented and automated tests pass in the latest 
 - Debounced product search by name, brand, or barcode.
 - OCR-assisted photo search against products already stored in the TazaScan database.
 - Product details with nutrition, ingredients, TazaScore, confidence, data coverage, safeguards, and separate Nutri-Score information when available.
+- An Allergen Detection card below TazaScore and above Halal Check, with status, supported coverage, and expandable original evidence.
 - Conservative Halal Check presentation that separates ingredient screening from verified certification evidence.
 - Local favorites and scan history stored on the device.
 - Unknown-product submission with front, ingredient, nutrition, and barcode images.
@@ -45,7 +50,7 @@ Photo search is an OCR-based convenience feature, not a general visual-recogniti
 - Product-specific halal certification evidence management.
 - Submission review, correction, rejection, and approval screens.
 
-The panel is suitable for controlled, owner-operated beta data work. Its submission list/detail authentication path still needs an end-to-end correction and verification before moderation is treated as release-ready.
+The panel supports controlled, owner-operated beta data work. Submission list and detail requests use the signed-in Admin token. Approval creates the product and updates the submission in one database transaction. Hosted end-to-end moderation verification remains pending.
 
 ## How TazaScan Works
 
@@ -62,6 +67,7 @@ scan, barcode lookup, or search
               +--> TazaScore calculation
               +--> Nutri-Score calculation when complete inputs exist
               +--> confidence, coverage, and safeguard metadata
+              +--> rules-v2 allergen analysis via a separate exact-product request
               +--> Halal Check ingredient screening and certification state
               |
               v
@@ -103,45 +109,118 @@ TazaScore has been exercised against synthetic and real-product validation sets,
 
 See [TazaScore v1.1 methodology](docs/taza-score-methodology.md), [Nutri-Score methodology foundation](docs/nutri-score-methodology.md), and the [validation report](docs/taza-score-validation-report.md).
 
+## Allergen Detection
+
+The application uses `rules-v2/eaeu-allergens-v1/demo-dictionary-v1`, a deterministic Unicode token matcher with a versioned ingredient dictionary. TazaScan's registry uses TR CU 022/2011 as its EAEU labeling reference. It lists 14 categories and models the phenylalanine-source notice separately. Runtime detection covers **milk, soy, egg, gluten-containing cereals, and peanut** using limited English, Russian, and Kazakh terms and statement patterns. The nine other registered categories remain outside runtime coverage. [Methodology and regulatory scope](docs/diploma/allergen-domain-design.md) · [Ingredient dictionary](backend/api/src/allergens/allergen-dictionary.ts)
+
+- **Input and provenance.** The detector prefers usable original label text, then source-provided Russian text, then the stored ingredient list. A separate Russian fallback scan can retain original findings alongside source-provided evidence with their provenance intact. Generated translations supply no independent evidence.
+- **Statement scope.** Direct findings identify a supported ingredient in a composition statement. Precautionary findings require an original qualifier such as “may contain.” Ambiguous findings mark uncertain origin, alternatives, or unclear scope. Supported negation applies to its own statement. Independent positive or precautionary statements retain their evidence.
+- **Evidence.** Each quotation retains its source field and array index where applicable, with zero-based UTF-16 offsets and an exclusive end. The offsets refer to the original text, even when matching uses normalized tokens. Mentions and qualifiers are preserved separately.
+- **Coverage and uncertainty.** Results distinguish completed, needs review, and insufficient data. Coverage reports supported categories and limited language capabilities. Missing, unrecognized, or conflicting text can require review. Source provenance alone establishes neither label completeness nor a calibrated probability of allergen presence.
+- **Presentation.** Product Details loads allergen analysis through a separate Flutter request. The card distinguishes review, empty findings, missing data, and request failure. It localizes labels and warnings while preserving verbatim evidence, including expandable precautionary qualifiers.
+
+A completed result with no findings means the supported checks found no reportable mention in the available text. A result that needs review or has insufficient data leaves uncertainty even when its findings are empty. None of these outcomes establishes that the product is allergen-free or safe. Check the current package. [API contract](backend/api/README.md#product-allergen-analysis)
+
+## Hybrid NLP Research
+
+The offline harness runs the frozen rules-v2 detector and semantic NLP independently on an immutable ingredient snapshot. A deterministic reference-only arm adds exact, source-supported ingredient relationships without invoking NLP. The experimental paths test whether semantic proposals can add findings with a verifiable source slice and statement scope. The application API runs rules-v2 alone. [Benchmark harness](backend/api/research/allergen-nlp/README.md) · [Comparative protocol](backend/api/research/allergen-nlp/hybrid/COMPARATIVE.md)
+
+The research assessed Multilingual E5 Small embeddings, MiniLM NLI and mDeBERTa natural-language inference, and Qwen3-1.7B generation. E5 remains under experimental study. Multilingual diagnostics examined abstentions and batch sensitivity, followed by localized category and confounder descriptions and context-aware ingredient representations. Results depend on the tested model artifacts, batch geometry, input policy, and scoring rules. A production NLP model has yet to be selected. [Model-selection research](docs/diploma/nlp-model-selection-research.md) · [Multilingual diagnostics](backend/api/research/allergen-nlp/diagnostics/MULTILINGUAL.md) · [Context study](backend/api/research/allergen-nlp/contexts/CONTEXT.md)
+
+### Controlled Synthetic Comparison
+
+Stage 10.4.2d compared 16 configurations on the same **45 exposed synthetic development fixtures, 506 assessable cells, and 34 positive typed cells**. The table scores direct and precautionary cells. Ambiguous findings have a separate endpoint. [Controlled fusion protocol and results](backend/api/research/allergen-nlp/hybrid/FUSION-V2.md)
+
+| Experimental arm | TP | FP | FN | F1 |
+| --- | ---: | ---: | ---: | ---: |
+| Frozen rules-v2 | 24 | 0 | 10 | 82.8% |
+| Rules-v2 + deterministic references | 25 | 0 | 9 | 84.7% |
+| Best context-aware raw E5 (CD) | 21 | 0 | 13 | 76.4% |
+| Best unrestricted rules + E5 union (CD, tied with BD and DD) | 29 | 0 | 5 | 92.1% |
+| Historical evidence fusion | 24 | 0 | 10 | 82.8% |
+| Controlled evidence fusion | 25 | 0 | 9 | 84.7% |
+
+CD uses combined anchor and local ingredient context with fully localized prototypes. The unrestricted union is an exploratory ablation that accepts predictions without fusion's evidence gates. Controlled fusion preserves native evidence and the deterministic reference projection, attaching semantic provenance only to independently supported occurrences. It recovered no unique correct typed cells beyond the reference-only arm. These synthetic results characterize the tested configurations. Independent holdout evaluation, including the reliability of semantic additions, remains pending.
+
+## Research Dataset Pipeline
+
+1. **Acquire and screen.** Controlled Open Food Facts collection and approved manual captures retain original text, source identity, revision, rights, attribution, and separate ingredient and warning completeness. Candidate screening checks duplicate disclosures, declared families, and known development exposure. An operator confirms family assignments before batches are imported as unsigned drafts.
+2. **Annotate and review.** A private local browser workspace records the 15 category-by-statement assessments and exact source evidence using the versioned JSONL schema and validator. The tool supports a signed first pass, blind follow-up review, and reconciliation or adjudication as needed. Viewing AI-assisted proposals records development exposure even when the reviewer rejects every proposal. Assisted labels are excluded from independent human gold data and agreement calculations. The affected family is excluded from independent testing.
+3. **Export for comparison.** The deterministic development exporter verifies explicitly authorized input files by SHA-256 and records file hashes, eligibility, and cohort information in a manifest. It exports at most one eligible record per declared family and keeps families disjoint across shards. Frozen assessment masks exclude uncertain or unassessable cells from the Rule-based and Hybrid comparisons.
+
+The research dataset is separate from the production catalog. Real pilot acquisition has begun. The 50-family reviewed pilot, final dataset, and independent evaluation are incomplete. [Dataset overview](docs/diploma/allergen-dataset/README.md) · [Evaluation methodology](docs/diploma/allergen-evaluation-methodology.md)
+
 ## Architecture
 
 ```text
 Flutter mobile app --------------------+
                                        |
 React/Vite admin app ------------------+--> Express REST API
-                                                |
-                                      controllers / services
-                                                |
-                                           repositories
-                                                |
-                                           Prisma ORM
-                                                |
-                                           PostgreSQL
+                                                    |
+                                             controllers / services
+                                                    |
+                                                    +--> scoring engines
+                                                    +--> rules-v2 allergen detection
+                                                    +--> OCR services
+                                                    +--> upload services --> local storage
+                                                    |
+                                               repositories
+                                                    |
+                                                Prisma ORM
+                                                    |
+                                                PostgreSQL
 
-Controlled Open Food Facts import scripts --> ProductService --> PostgreSQL
-Local image storage adapter <--------------- upload and OCR services
+Controlled Open Food Facts import scripts --> ProductService --> Prisma
 ```
 
 The backend separates HTTP routing, validation, controllers, services, repositories, scoring engines, importers, storage adapters, and data-quality evaluators. The mobile application separates core configuration/localization from feature-specific presentation, domain, and data layers. The admin application organizes authentication, products, and submissions as independent features over a shared API client.
 
-TazaScore is computed by the backend and returned in product DTOs; it is not persisted over the legacy `calculatedScore` and `calculatedGrade` fields. Official Nutri-Score and Halal Check remain separate calculations.
+TazaScore is computed by the backend and returned in product DTOs without overwriting the legacy `calculatedScore` and `calculatedGrade` fields. Official Nutri-Score and Halal Check remain separate calculations. Rules-v2 analyzes the exact product's stored ingredients on request without persisting results.
+
+### Offline Research Architecture
+
+```text
+Research source collection --> candidate screening and dataset validation
+                                               |
+                                               v
+                              annotation workspace and human review
+                                               |
+                                               v
+                                authorized benchmark export
+                                               |
+                                 shared records and masks
+                                            |
+                       +--------------------+-------------------+
+                       v                    v                   v
+                frozen rules-v2    deterministic references   raw NLP
+                       |                    |                   |
+                       +--------------------+-------------------+
+                                            |
+                         +------------------+------------------+
+                         v                                     v
+               evidence verification and fusion      native and raw results
+                         |                                     |
+                         +------------------+------------------+
+                                            v
+                                paired comparative evaluation
+```
+
+The evaluator compares native rules, reference-only, raw NLP, and fusion outputs side by side. The research runtime, verified model artifacts, and benchmark data are outside the application request path.
 
 ## Tech Stack
 
-| Layer                 | Technology                                                                              |
-| --------------------- | --------------------------------------------------------------------------------------- |
-| Mobile                | Flutter, Dart, Material, `http`, `mobile_scanner`, `image_picker`, `shared_preferences` |
-| Admin                 | React 19, TypeScript, Vite, React Router                                                |
-| Backend               | Node.js, TypeScript, Express 5                                                          |
-| Database              | PostgreSQL                                                                              |
-| ORM and migrations    | Prisma 7                                                                                |
-| Validation            | Zod                                                                                     |
-| Authentication        | bcrypt password hashing, JWT access tokens, role middleware                             |
-| Images                | Multer uploads, Sharp decoding/normalization, storage-provider abstraction              |
-| OCR                   | Tesseract.js                                                                            |
-| Backend tests         | Vitest, Supertest                                                                       |
-| Frontend tests        | Flutter Test, Vitest, React Testing Library                                             |
-| External product data | Official Open Food Facts API through controlled import scripts                          |
+| Layer | Technology |
+| --- | --- |
+| Mobile | Flutter, Dart (^3.12.2 SDK constraint), Material, `http`, `mobile_scanner`, `image_picker`, `shared_preferences` |
+| Admin | React 19, TypeScript 6, Vite 8, React Router DOM 5, Oxlint |
+| Backend | Node.js, TypeScript 6, Express 5, Zod 4, ESLint |
+| Database | PostgreSQL, Prisma 7.10.1 |
+| Authentication | `bcryptjs` password hashing, JWT access tokens, role middleware |
+| Images and OCR | Multer uploads, Sharp decoding and normalization, local storage adapter, Tesseract.js 7 |
+| Application testing | Vitest 4, Supertest, React Testing Library, Flutter Test |
+| Dataset tooling | Node.js scripts and test runner, JSONL, local browser UI, Chrome regressions |
+| Offline model runtimes | ONNX Runtime Node and Hugging Face Tokenizers for embedding and NLI benchmarks, llama.cpp and GGUF for Qwen3 feasibility |
+| External product data | Official Open Food Facts API through controlled import and research collection scripts |
 
 ## Repository Structure
 
@@ -152,8 +231,17 @@ apps/
 backend/
   api/
     prisma/             PostgreSQL schema, migrations, and seed
-    src/                API, services, repositories, scoring, importers, tests
+    src/                API, services, repositories, scoring, OCR, importers, tests
+      allergens/        Production rules-v2, ingredient preprocessing, evidence
+    research/
+      allergen-nlp/     Offline benchmarks, model adapters, diagnostics, fusion
 docs/                   Methodology, validation, deployment, legal, and audit docs
+  diploma/
+    allergen-dataset/
+      schema/           Versioned research record schema
+      collection/       Bounded collection and candidate screening
+      scripts/          Validation, aggregate inventory, and benchmark export
+      tool/             Local annotation, review, and controlled import
 README.md               Project overview and local setup
 ```
 
@@ -199,6 +287,7 @@ The project uses several explicit safeguards:
 - Separate provenance and verification status for manual, community, seed, and external records.
 - Duplicate and canonical-family audit tooling rather than automatic recipe merging.
 - Ingredient-language/source metadata and deterministic known-label mappings with original-text fallback.
+- Allergen source, language, and scope checks with verbatim evidence and separate insufficient-data and review outcomes.
 - Conservative Halal Check rules that do not equate clean ingredient screening with certified halal status.
 - Image decoding, size limits, normalization, and primary-image suitability checks for external/community images.
 - No automatic replacement of verified/manual images or product data by OFF imports.
@@ -207,17 +296,19 @@ These controls reduce silent data corruption, but they do not replace human mode
 
 ## API
 
-The REST API currently provides:
+| Purpose | Routes |
+| --- | --- |
+| Service and database readiness | `GET /health`, `GET /health/ready` |
+| Product search and details | `GET /products` (paginated, with search filters), `GET /products/barcode/:barcode`, `GET /products/:id` |
+| Photo search and stored-product score preview | `POST /products/photo-search`, `GET /products/:id/score-preview` |
+| Potential allergen findings | `GET /products/:id/allergen-analysis` |
+| Public submissions and OCR | `POST /product-submissions`, `POST /product-submissions/ocr/nutrition`, `POST /product-submissions/ocr/ingredients` |
+| Sign-in and authenticated identity | `POST /auth/login`, `GET /auth/me` |
+| Admin product edits and score previews | `POST /products`, `PUT /products/:id`, `DELETE /products/:id`, `POST /products/nutri-score-preview`, `POST /products/taza-score-preview` |
+| Admin product image and certification | `POST /products/:id/image`, `DELETE /products/:id/image`, `PUT /products/:id/halal-certification`, `DELETE /products/:id/halal-certification` |
+| Admin moderation | `GET /product-submissions`, `GET /product-submissions/:id`, `GET /product-submissions/uploads/:filename`, `PUT /product-submissions/:id/status`, `POST /product-submissions/:id/approve` |
 
-- health and database-readiness checks;
-- paginated product listing and text/barcode filters;
-- product lookup by ID or barcode;
-- product details with score and Halal Check results;
-- OCR-assisted photo search;
-- anonymous product submission and OCR-assistance endpoints;
-- authenticated admin product CRUD, image handling, score previews, and halal certification management;
-- authenticated submission review and approval endpoints;
-- login and current-user endpoints.
+The public allergen route accepts a product UUID and no query parameters. It returns HTTP 200 for `completed`, `needs_review`, or `insufficient_data`, with findings, original evidence, runtime coverage, and a methodology version. A missing product returns 404. Database, detector, and input-limit failures return 500. The route uses a per-IP limit of 60 requests per minute and bounds stored ingredient input without truncating evidence. Listing, search, barcode lookup, and score preview do not invoke the detector. [Backend API documentation](backend/api/README.md#product-allergen-analysis)
 
 There is currently no generated OpenAPI/Swagger specification.
 
@@ -229,24 +320,24 @@ Production startup rejects missing critical environment configuration. Further h
 
 ## Testing
 
-The latest completed project verification records:
+These checks were rerun against the source snapshot used for this README update.
 
-| Area    | Result                                                                                                  |
-| ------- | ------------------------------------------------------------------------------------------------------- |
-| Backend | 29 test files, 275 tests passed; typecheck, lint, build, Prisma validation, and migration status passed |
-| Admin   | 8 test files, 45 tests passed; lint and build passed                                                    |
-| Flutter | 128 tests passed; `flutter analyze` and debug APK build passed                                          |
+| Area | Local verification |
+| --- | --- |
+| Backend | 1,300 tests passed across 76 files with `npm test -- --maxWorkers=2`. TypeScript checking, ESLint, and build passed. |
+| Admin | 64 tests passed across 10 files with `npm test -- --maxWorkers=2`. Build passed. Oxlint reported two test warnings and exited successfully. |
+| Flutter | 293 tests, static analysis, and a Flutter bundle build passed with Flutter 3.44.8 using a temporary Windows workspace with an ASCII path. |
+| Offline NLP research | 246 model-free tests passed across 16 files. Research type checking and ESLint passed. These 246 tests are included in the backend total. |
+| Dataset and annotation tooling | 118 tests passed in one serial run, including all seven Chrome tests with zero skips. The validator accepted eight illustrative records and returned ten expected diagnostics for the invalid fixture. |
 
-For this README update, the backend suite was run again and passed all 275 tests. The current machine did not have Admin dependencies installed, so its suite was not re-run. Flutter tooling stalled without output in the current Windows session; the table therefore reports the latest completed verification documented in [the MVP gap audit](docs/mvp-gap-audit.md), not a new run.
-
-The repository does not claim a test-coverage percentage. Important remaining gaps are real-device camera/scanner/OCR testing, hosted API/database/storage integration, and a complete production-like end-to-end test of submission moderation.
+Earlier parallel Chrome runs were unstable. The verified command below runs the synthetic dataset and browser tests serially. The separate strict ESLint pass over dataset scripts still reports four existing `preserve-caught-error` diagnostics. Native release builds, separate database integration suites, and deployed end-to-end workflows remain outside this verification. Offline tests used no model downloads or inference. Earlier verification remains documented in the linked audit and research reports.
 
 ## Running the Project Locally
 
 ### Prerequisites
 
 - Git.
-- A current Node.js/npm version compatible with the lockfiles.
+- Node.js and npm compatible with the lockfiles. The local verification used Node.js 24 and npm 11.
 - PostgreSQL.
 - Flutter SDK and platform tooling.
 - Android Studio/emulator or a physical Android device for camera and barcode testing.
@@ -257,32 +348,32 @@ The repository does not claim a test-coverage percentage. Important remaining ga
 cd backend/api
 npm install
 Copy-Item .env.example .env
+```
+
+The backend `.env.example` documents the supported configuration. Set a valid PostgreSQL connection and local credentials before running migrations, seeding, or starting the API:
+
+```dotenv
+DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/tazascan?schema=public"
+JWT_SECRET="<replace with a unique local secret>"
+ADMIN_EMAIL="admin@example.com"
+# Replace this placeholder with a unique password of at least 12 characters before seeding.
+ADMIN_PASSWORD="change-this-admin-password"
+```
+
+`JWT_SECRET` is required in every environment except tests (which use a fixed test-only secret). Set it to a unique value of at least 32 characters before running the local API. For example, generate a value with `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"`.
+
+Optional/local-storage settings such as `PORT`, `CORS_ORIGIN`, `STORAGE_DRIVER`, and `UPLOAD_ROOT` are also documented in that file. Do not reuse development values in production.
+
+After configuring `.env`, initialize the local database and start the API:
+
+```powershell
 npm run prisma:generate
 npm run prisma:migrate
 npm run prisma:seed
 npm run dev
 ```
 
-The API starts on `http://localhost:4000` by default. Verify it with:
-
-```text
-http://localhost:4000/health
-http://localhost:4000/health/ready
-```
-
-The backend `.env.example` documents the supported configuration. At minimum, local development needs a valid PostgreSQL connection:
-
-```dotenv
-DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/tazascan?schema=public"
-JWT_SECRET="<output of: node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))">"
-ADMIN_EMAIL="admin@example.com"
-# Placeholder rejected by the seed: replace with a unique 12+ character secret before deployment.
-ADMIN_PASSWORD="change-this-admin-password"
-```
-
-`JWT_SECRET` is required in every environment except tests (which use a fixed test-only secret). It must be at least 32 characters, must not be a placeholder or example value, and the API refuses to start otherwise.
-
-Optional/local-storage settings such as `PORT`, `CORS_ORIGIN`, `STORAGE_DRIVER`, and `UPLOAD_ROOT` are also documented in that file. Do not reuse development values in production.
+The API starts on `http://localhost:4000` by default. Use `/health` to check the service and `/health/ready` to check the database connection.
 
 ### 2. Admin Panel
 
@@ -352,13 +443,27 @@ flutter test
 flutter build apk --debug
 ```
 
+Offline NLP tests and static checks from `backend/api`:
+
+```powershell
+npm run test:nlp-benchmark -- --maxWorkers=2
+npm run typecheck:nlp-benchmark
+npm run lint:nlp-benchmark
+```
+
+The dataset suite uses synthetic fixtures. From the repository root, with backend dependencies already installed, set `TAZASCAN_CHROME` to your installed Chrome executable and run the suite serially:
+
+```powershell
+node --import ./backend/api/node_modules/tsx/dist/loader.mjs --test --test-concurrency=1 --test-reporter=spec docs/diploma/allergen-dataset/scripts/*.test.mjs docs/diploma/allergen-dataset/collection/*.test.mjs docs/diploma/allergen-dataset/tool/*.test.mjs
+```
+
 ## Demo Flow
 
 For a stable university review, prefer the text-search path and keep barcode scanning as a device-dependent extension:
 
 1. Start PostgreSQL and the backend; confirm `/health/ready`.
 2. Start the Flutter app and search for an existing product by name or barcode.
-3. Open Product Details and show nutrition, ingredients, TazaScore, confidence/coverage, Nutri-Score availability, and Halal Check separation.
+3. Open Product Details. Show nutrition, ingredients, TazaScore confidence and coverage, Nutri-Score availability, the Allergen Detection card with original evidence or its data status, and the separate Halal Check.
 4. Demonstrate favorites and history.
 5. Open the Admin panel, sign in, locate the same product, and inspect its source and scoring inputs.
 6. Change an unsaved nutrition input and use the Official Nutri-Score/TazaScore preview without persisting the preview result.
@@ -368,15 +473,16 @@ For live fallback, use an existing seeded/local product and text search. Scanner
 
 ## Current Limitations
 
-- The curated Kazakhstan-focused dataset is still small, and many community/OFF records are incomplete or low-confidence.
+- The curated Kazakhstan-focused catalog is still small, and many community/OFF records are incomplete or low-confidence.
 - TazaScore v1.1 is project-specific and not independently validated; it does not score processing level/NOVA.
 - Official Nutri-Score may be unavailable when strict required fields are missing.
 - Text search uses simple substring matching and needs stronger relevance/indexing at larger scale.
 - Photo search uses OCR text extraction rather than general package-image recognition.
-- The Admin submission list/detail authentication integration needs correction and full end-to-end verification.
-- Submission approval and related state changes are not yet a single database transaction.
+- Hosted submission moderation still needs full end-to-end verification, including failure recovery for image handling.
+- Allergen detection covers five categories and limited vocabulary. Unfamiliar wording, unclear ingredient origin, incomplete warnings, and conflicting sources can restrict interpretation. Kazakh terminology requires further linguistic verification.
+- NLP and fusion are experimental. No independently evaluated hybrid accuracy or reliability figures are available.
 - File storage currently has a local provider; production object/blob storage is not implemented.
-- There is no deployed production environment, operational monitoring, backup/restore proof, or CI pipeline in this repository.
+- Production hosting, monitoring, and backup/restore verification remain open. The repository has no checked-in GitHub Actions workflow.
 - Android scanner, gallery, camera, OCR, and submission workflows still need final real-device testing; iOS has not been release-built in this environment.
 - Android and iOS still use the placeholder native identifier `kz.project.project`; release signing and final store identifiers are not configured.
 - Consumer RU/KK localization exists, but legal wording needs review and the Admin UI remains mostly English.
@@ -384,22 +490,15 @@ For live fallback, use an existing seeded/local product and text search. Scanner
 
 ## Roadmap
 
-Planned work includes:
+| Area | Planned work |
+| --- | --- |
+| Research dataset | Acquire and review the 50-family pilot, validate Russian and Kazakh terminology, and expand the dataset under approved source rights and a family-disjoint evaluation protocol. |
+| Hybrid research | Compare configurations on reviewed development data. Evaluate coverage, evidence reliability, abstentions, and latency. Freeze the comparison before independent evaluation and use those results to inform any production integration decision. |
+| Catalog and images | Expand and verify the Kazakhstan catalog, improve search ranking and indexing, and plan a source-aware product image quality workflow. Continue Open Food Facts attribution and data-governance work. |
+| Application quality | Complete physical-device QA for scanning, OCR, submissions, and allergen display. Expand API/database, authorization, and moderation end-to-end checks. Continue TazaScore review and real-user testing. |
+| Deployment | Prepare HTTPS hosting, durable image storage, PostgreSQL backups, monitoring, release signing, store configuration, and language and legal review. |
 
-- expand and manually verify the Kazakhstan product dataset;
-- improve search ranking and database indexing;
-- obtain external methodology review for TazaScore and continue real-product validation;
-- fix and automate submission moderation end-to-end tests;
-- add API/database integration and authorization tests;
-- deploy the API behind HTTPS with managed PostgreSQL, backups, monitoring, and durable object storage;
-- complete Android device QA, release signing, and store configuration;
-- improve Russian/Kazakh copy and legal review;
-- add visible Open Food Facts attribution and production data-governance procedures;
-- validate the product with real users and university/startup reviewers.
-
-These items are planned and are not represented as implemented features.
-
-## Diploma Project — Pre-Defense 1
+## Diploma Project
 
 **Project Title:** Development of a Mobile Application for Potential Allergen Detection Based on Hybrid Food Ingredient Analysis
 
@@ -410,17 +509,11 @@ These items are planned and are not represented as implemented features.
 
 ### Diploma Scope
 
-The diploma project extends the existing TazaScan application with a planned hybrid allergen detection module combining rule-based ingredient matching and natural language processing (NLP).
-
-The module is intended to identify potential allergens in food ingredient lists, explain which ingredients triggered the detection, and distinguish direct allergen mentions, precautionary statements ("may contain"), and insufficient information.
-
-The planned evaluation will compare the hybrid approach with a rule-based baseline using Precision, Recall, and F1-score.
+The diploma project extends TazaScan with explainable potential allergen detection from original food ingredient text. The planned evaluation will compare Rule-based and Hybrid methods on the same eligible records using Precision, Recall, and F1, with separate statement-type results and evidence checks.
 
 ### Current Progress
 
-At Pre-Defense 1, the existing TazaScan MVP provides barcode scanning, product search, ingredient information, OCR assistance, scoring, and administration features.
-
-The hybrid allergen detection module has not yet been implemented. Its requirements, architecture, research foundation, and evaluation approach are documented as part of the diploma work.
+Pre-Defense 1 documented the existing MVP and the proposed allergen analysis requirements. Since that milestone, rules-v2 has been integrated into the backend and Flutter. The offline benchmark, annotation workspace, validator, and controlled development export are available. Synthetic model comparisons and fusion experiments are complete for the reported configurations. Real pilot acquisition is ongoing. Reviewed real-data evaluation, independent evaluation, and any production NLP integration decision are pending.
 
 ### Diploma Resources
 
@@ -430,22 +523,38 @@ The hybrid allergen detection module has not yet been implemented. Its requireme
 
 ## Disclaimer
 
-TazaScore and all product insights are provided for informational purposes only. They are not medical advice, a diagnosis, or a substitute for a qualified professional. Nutrition, ingredient, image, and certification information may originate from product labels, community submissions, or external sources and can be incomplete; users should verify the current package and seek professional guidance where appropriate.
+TazaScore and product insights are informational. TazaScore is a project-specific score separate from official Nutri-Score and does not represent a percentage of how healthy a product is. Nutrition, ingredient, image, and certification information can be incomplete. Allergen results cannot establish product safety or replace medical advice. Verify the current package and seek professional guidance where appropriate.
 
 ## Documentation
 
+### Application and Methodology
+
+- [Backend API and local configuration](backend/api/README.md)
 - [TazaScore v1.1 methodology](docs/taza-score-methodology.md)
 - [TazaScore validation report](docs/taza-score-validation-report.md)
 - [Nutri-Score methodology foundation](docs/nutri-score-methodology.md)
 - [Halal Check v1.2 methodology](docs/halal-check-methodology.md)
+- [Allergen domain design and Flutter integration](docs/diploma/allergen-domain-design.md)
 - [Product data normalization](docs/product-data-normalization.md)
 - [Unknown-barcode submission flow](docs/unknown-barcode-submission-flow.md)
 - [Image storage](docs/image-storage.md)
 - [Consumer localization policy](docs/consumer-localization-policy.md)
 - [Production-readiness review](docs/production-readiness.md)
+- [Backup and restore procedures](docs/backup-restore.md)
 - [MVP gap audit](docs/mvp-gap-audit.md)
 - [Privacy policy](docs/privacy-policy.md)
 - [Terms of use](docs/terms-of-use.md)
+
+### Research and Dataset
+
+- [Consolidated NLP model-selection research](docs/diploma/nlp-model-selection-research.md)
+- [Offline NLP benchmark and reproduction guide](backend/api/research/allergen-nlp/README.md)
+- [Multilingual diagnostics](backend/api/research/allergen-nlp/diagnostics/MULTILINGUAL.md) and [multilingual representations](backend/api/research/allergen-nlp/representations/REPRESENTATIONS.md)
+- [Context-aware ingredient representations](backend/api/research/allergen-nlp/contexts/CONTEXT.md)
+- [Historical evidence fusion](backend/api/research/allergen-nlp/hybrid/FUSION.md), [controlled fusion](backend/api/research/allergen-nlp/hybrid/FUSION-V2.md), and [comparative evaluation](backend/api/research/allergen-nlp/hybrid/COMPARATIVE.md)
+- [Dataset overview](docs/diploma/allergen-dataset/README.md), [collection and batch import](docs/diploma/allergen-dataset/COLLECTION-IMPORT.md), and [pilot inventory](docs/diploma/allergen-dataset/PILOT-INVENTORY.md)
+- [Annotation workflow](docs/diploma/allergen-dataset/ANNOTATION-WORKFLOW.md) and [annotation guidelines](docs/diploma/allergen-dataset/annotation-guidelines.md)
+- [Development benchmark export](docs/diploma/allergen-dataset/BENCHMARK-EXPORT.md) and [independent evaluation methodology](docs/diploma/allergen-evaluation-methodology.md)
 
 ## License
 
