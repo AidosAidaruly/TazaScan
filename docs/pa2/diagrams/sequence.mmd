@@ -1,0 +1,25 @@
+sequenceDiagram
+    actor C as Consumer
+    participant F as Flutter Product Details
+    participant A as Express product API
+    participant P as Product repository / Prisma
+    participant D as PostgreSQL
+    participant R as rules-v2
+    C->>F: Open selected product
+    F->>A: GET /products/:id/allergen-analysis
+    A->>P: Select ingredient and source fields by product ID
+    P->>D: Read exact product row
+    D-->>P: Row or no match
+    P-->>A: Ingredient snapshot or no match
+    alt Product is present and input size is accepted
+        A->>R: Select source, normalize and analyze
+        R-->>A: Status, coverage, findings and original evidence
+        A-->>F: HTTP 200 with rules result
+        F-->>C: Show findings or limits of analysis
+    else Product no longer exists
+        A-->>F: HTTP 404
+        F-->>C: Show analysis unavailable
+    else Operational error
+        A-->>F: HTTP 500
+        F-->>C: Show analysis unavailable
+    end

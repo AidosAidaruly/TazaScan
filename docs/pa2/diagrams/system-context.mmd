@@ -1,0 +1,12 @@
+flowchart LR
+    C["Consumer"] -->|"Scans, searches, reads evidence"| T["TazaScan application platform"]
+    A["Catalog administrator"] -->|"Maintains products and moderates submissions"| T
+    T -->|"Controlled catalog import"| O["Open Food Facts"]
+    O -->|"Product disclosures and source metadata"| T
+    R["Student researcher"] -->|"Collects, annotates, and evaluates offline"| E["Local research workspace and benchmark"]
+    E -->|"Reuses rules-v2 code offline"| T
+    E -->|"Controlled development collection"| O
+    classDef core fill:#e5f0ff,stroke:#315c91,color:#142942
+    classDef study fill:#f1e8ff,stroke:#7956a1,color:#2f2044
+    class T core
+    class E study

@@ -531,6 +531,15 @@ The PA1 repository documents cover problem definition, related work, and the pro
 - [Scope and success criteria](docs/scope-and-success-criteria.md) and [evaluation plan](docs/evaluation-plan.md)
 - [AI Use Statement](docs/ai-use-statement.md) and [AI prompt log](docs/ai-log.md)
 
+## PA2 Academic Documentation
+
+- [PA2 package and submission evidence](docs/pa2/README.md)
+- [Requirements](docs/pa2/software-requirements-specification.md), [backlog](docs/pa2/product-backlog.md), and [standards applicability](docs/pa2/standards-applicability.md)
+- [Architecture and diagrams](docs/pa2/architecture-design.md) and [decision records](docs/pa2/architecture-decision-records.md)
+- [Proof of concept](docs/pa2/proof-of-concept.md), [UX prototype](docs/pa2/ux-prototype.md), and [verification and evaluation](docs/pa2/verification-and-evaluation-plan.md)
+- [Project plan](docs/pa2/project-plan-and-effort-estimate.md), [risk register](docs/pa2/risk-register.md), and [supervisor feedback](docs/pa2/supervisor-feedback.md)
+- [PA2 AI Use Statement](docs/pa2/ai-use-statement.md) and [PA2 AI log](docs/pa2/ai-log.md)
+
 ## Disclaimer
 
 TazaScore and product insights are informational. TazaScore is a project-specific score separate from official Nutri-Score and does not represent a percentage of how healthy a product is. Nutrition, ingredient, image, and certification information can be incomplete. Allergen results cannot establish product safety or replace medical advice. Verify the current package and seek professional guidance where appropriate.

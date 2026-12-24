@@ -1,0 +1,28 @@
+flowchart LR
+    subgraph APP["Application"]
+        F["«component» Flutter"]
+        A["«component» React Admin"]
+        API["«component» Express routes and services"]
+        RS["«component» Source selection, preprocessing, rules-v2"]
+        PR["«component» Repositories and Prisma"]
+        DB[("PostgreSQL catalog")]
+        F -->|"Product and analysis JSON"| API
+        A -->|"Authenticated catalog JSON"| API
+        API --> RS
+        API --> PR --> DB
+    end
+    subgraph OFF["Offline research"]
+        W["«component» Annotation and validation"]
+        J[("Versioned JSONL")]
+        N["«component» E5 semantic engine"]
+        H["«component» Evidence validation and fusion"]
+        B["«component» Comparative benchmark"]
+        W --> J --> B
+        B -->|"Supplies shared input"| N
+        N -->|"Proposals"| H
+        B -->|"Passes native rule output when requested"| H
+        H -->|"Experimental outcomes"| B
+    end
+    B -.->|"Uses rule detector in-process"| RS
+    classDef study fill:#f1e8ff,stroke:#7956a1,color:#2f2044
+    class W,J,N,H,B study
