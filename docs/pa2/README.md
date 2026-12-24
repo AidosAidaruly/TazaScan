@@ -28,13 +28,13 @@ These statuses apply to the PA2 documentation tasks. The [technical backlog](pro
 | [TAZA-33](https://tazascan.youtrack.cloud/issue/TAZA-33) | Document Architecture and ADRs | Done | [Architecture](architecture-design.md), [ADRs](architecture-decision-records.md) |
 | [TAZA-34](https://tazascan.youtrack.cloud/issue/TAZA-34) | Document Proof of Concept and UX Evidence | Done | [PoC](proof-of-concept.md), [UX evidence](ux-prototype.md) |
 | [TAZA-35](https://tazascan.youtrack.cloud/issue/TAZA-35) | Prepare Verification Plan, Project Schedule and Risk Register | Done | [Verification plan](verification-and-evaluation-plan.md), [schedule](project-plan-and-effort-estimate.md), [risk register](risk-register.md) |
-| [TAZA-36](https://tazascan.youtrack.cloud/issue/TAZA-36) | Confirm Supervisor Feedback | In Progress | [Feedback record](supervisor-feedback.md) |
+| [TAZA-36](https://tazascan.youtrack.cloud/issue/TAZA-36) | Confirm Supervisor Feedback | Done | [Student-confirmed feedback and documented responses](supervisor-feedback.md) |
 | [TAZA-37](https://tazascan.youtrack.cloud/issue/TAZA-37) | Finalize Academic Documentation and Submission | In Progress | [Submission checklist](#before-submission) |
 
 Independent experimental evaluation remains pending under [TAZA-17](https://tazascan.youtrack.cloud/issue/TAZA-17). Future hybrid integration remains a separate decision under [TAZA-16](https://tazascan.youtrack.cloud/issue/TAZA-16).
 
 ## Before submission
 
-- Confirm the Word package, reported supervisor recommendations and required supporting evidence, and reviewer access to GitHub and YouTrack.
+- Include the final Word package and any supporting evidence required by the instructor. Confirm reviewer access to GitHub and YouTrack.
 - Review the unresolved [dataset and evaluation decisions](verification-and-evaluation-plan.md#dataset-and-split-decisions) and the proposed performance thresholds.
-- Confirm the exact submission commit. After approval, create and publish the fixed `pa2` tag and submit the Word package, the repository link and tag, supervisor feedback, and the AI Use Statement through Moodle. Confirm the submission deadline with the course.
+- Submit the Word package, repository link and fixed `pa2` tag, supervisor feedback, and AI Use Statement through Moodle. Confirm the deadline with the course and keep TAZA-37 In Progress until the Moodle submission is complete.
