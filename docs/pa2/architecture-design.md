@@ -1,5 +1,7 @@
 # Architecture Design
 
+Architecture and ADRs · [TAZA-33](https://tazascan.youtrack.cloud/issue/TAZA-33) (Done).
+
 PA2 retains TazaScan's modular client-server architecture. The application runs rules-v2 for the exact product requested. Semantic NLP and hybrid fusion run offline. The current allergen API rejects a hybrid mode query. A future production hybrid request path requires independent evidence, scope approval, and an architecture decision. [Existing architecture](../architecture.md) · [API contract](../../backend/api/README.md#product-allergen-analysis) · [Decision records](architecture-decision-records.md)
 
 ## Components and boundaries

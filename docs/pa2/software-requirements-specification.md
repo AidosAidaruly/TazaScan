@@ -1,5 +1,7 @@
 # Software Requirements Specification
 
+SRS and backlog · [TAZA-32](https://tazascan.youtrack.cloud/issue/TAZA-32) (Done).
+
 PA2 report §2 defines twenty functional requirements and twelve non-functional requirements. The criteria below retain the report's wording and acceptance identifiers. M means Must Have and S means Should Have. An acceptance ID identifies a scenario in the academic plan. The linked repository tests give current evidence where available, and can cover multiple IDs. The test record and the verification plan distinguish verified behavior from open acceptance work. [PA1 proposal](../project-proposal.md) · [PoC verification](proof-of-concept.md) · [Verification plan](verification-and-evaluation-plan.md)
 
 ## Functional requirements

@@ -1,5 +1,7 @@
 # Architecture Decision Records
 
+Architecture and ADRs · [TAZA-33](https://tazascan.youtrack.cloud/issue/TAZA-33) (Done). Future hybrid integration remains tracked in [TAZA-16](https://tazascan.youtrack.cloud/issue/TAZA-16).
+
 ## ADR-001 — Layered Modular Architecture over Microservices
 
 - **Status** · Adopted in the application.

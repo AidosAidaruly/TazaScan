@@ -18,6 +18,21 @@ This package follows the PA2 Word report and official Week 4 brief. Existing PA1
 | Supervisor feedback and academic integrity | [Feedback record and responses](supervisor-feedback.md) · [AI Use Statement](ai-use-statement.md) · [Prompt log](ai-log.md) |
 | Project management and individual role | [Academic backlog and verified issue references](product-backlog.md) · [YouTrack project](https://tazascan.youtrack.cloud/projects/TAZA) · [Repository history](https://github.com/AidosAidaruly/TazaScan/commits/main/) |
 
+## YouTrack documentation tracker
+
+These statuses apply to the PA2 documentation tasks. The [technical backlog](product-backlog.md) keeps the scope and status of implementation and evaluation work.
+
+| Issue | Work item | Status | PA2 evidence |
+| --- | --- | --- | --- |
+| [TAZA-32](https://tazascan.youtrack.cloud/issue/TAZA-32) | Prepare SRS and Product Backlog | Done | [SRS](software-requirements-specification.md), [backlog](product-backlog.md) |
+| [TAZA-33](https://tazascan.youtrack.cloud/issue/TAZA-33) | Document Architecture and ADRs | Done | [Architecture](architecture-design.md), [ADRs](architecture-decision-records.md) |
+| [TAZA-34](https://tazascan.youtrack.cloud/issue/TAZA-34) | Document Proof of Concept and UX Evidence | Done | [PoC](proof-of-concept.md), [UX evidence](ux-prototype.md) |
+| [TAZA-35](https://tazascan.youtrack.cloud/issue/TAZA-35) | Prepare Verification Plan, Project Schedule and Risk Register | Done | [Verification plan](verification-and-evaluation-plan.md), [schedule](project-plan-and-effort-estimate.md), [risk register](risk-register.md) |
+| [TAZA-36](https://tazascan.youtrack.cloud/issue/TAZA-36) | Confirm Supervisor Feedback | In Progress | [Feedback record](supervisor-feedback.md) |
+| [TAZA-37](https://tazascan.youtrack.cloud/issue/TAZA-37) | Finalize Academic Documentation and Submission | In Progress | [Submission checklist](#before-submission) |
+
+Independent experimental evaluation remains pending under [TAZA-17](https://tazascan.youtrack.cloud/issue/TAZA-17). Future hybrid integration remains a separate decision under [TAZA-16](https://tazascan.youtrack.cloud/issue/TAZA-16).
+
 ## Before submission
 
 - Confirm the Word package, reported supervisor recommendations and required supporting evidence, and reviewer access to GitHub and YouTrack.

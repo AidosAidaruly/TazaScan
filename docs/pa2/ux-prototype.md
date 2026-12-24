@@ -1,5 +1,7 @@
 # UX Prototype
 
+PoC and UX evidence · [TAZA-34](https://tazascan.youtrack.cloud/issue/TAZA-34) (Done for documentation).
+
 The PA2 report's Figure 4 documents a Windows Flutter prototype with the current rules-v2 service. The views below are simplified mockups for the same workflows. They illustrate behavior to verify, with synthetic label text where examples are useful.
 
 ## Consumer workflow
