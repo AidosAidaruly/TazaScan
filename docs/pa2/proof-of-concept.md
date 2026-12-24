@@ -1,5 +1,7 @@
 # Proof of Concept
 
+PoC and UX evidence · [TAZA-34](https://tazascan.youtrack.cloud/issue/TAZA-34) (Done for documentation).
+
 The main technical risk is combining semantic proposals with deterministic allergen findings while keeping each accepted occurrence traceable to the original disclosure. The existing offline PoC demonstrates evidence-preserving combination, statement separation, and rejection of unsupported proposals. Production still serves the rules-v2 result. [Architecture](architecture-design.md)
 
 ## Implementation evidence

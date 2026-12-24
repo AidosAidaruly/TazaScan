@@ -1,5 +1,7 @@
 # Verification and Evaluation Plan
 
+Verification plan, schedule, and risks · [TAZA-35](https://tazascan.youtrack.cloud/issue/TAZA-35) (Done for documentation). Independent experimental evaluation is tracked separately in [TAZA-17](https://tazascan.youtrack.cloud/issue/TAZA-17).
+
 PA2 separates software acceptance, synthetic development experiments, and the final independent comparison. The [SRS](software-requirements-specification.md) is the register of FT and NFT acceptance IDs. The [PoC audit record](proof-of-concept.md) gives executed tests and reproducible commands. Acceptance criteria remain subject to project-end verification.
 
 ## Software verification

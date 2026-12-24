@@ -1,5 +1,7 @@
 # Project Plan and Effort Estimate
 
+Verification plan, schedule, and risks · [TAZA-35](https://tazascan.youtrack.cloud/issue/TAZA-35) (Done for documentation).
+
 The PA2 schedule allocates 150 course hours over ten weeks. These are forward planning estimates and do not measure previous TazaScan development. The student owns engineering, research, testing, and delivery. The supervisor reviews academic scope and research decisions. The [backlog](product-backlog.md) links requirements and repository evidence.
 
 ## Work packages and dependencies

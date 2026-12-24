@@ -1,5 +1,7 @@
 # Risk Register
 
+Verification plan, schedule, and risks · [TAZA-35](https://tazascan.youtrack.cloud/issue/TAZA-35) (Done for documentation).
+
 The student developer owns every risk in the PA2 register. The supervisor reviews methodological and scope-related responses. Review risks at the end of each sprint. Probability and impact scores, direct costs, and contingency figures are planning assumptions.
 
 ## Qualitative and quantitative assessment
