@@ -1,0 +1,21 @@
+flowchart LR
+    C["«actor»<br/>Consumer"]
+    A["«actor»<br/>Catalog administrator"]
+    R["«actor»<br/>Researcher"]
+    subgraph P["TazaScan application boundary"]
+        L(["Scan barcode or search catalog"])
+        D(["View selected product and ingredient disclosure"])
+        F(["View rules-v2 findings, original evidence and warnings"])
+        S(["Submit an unknown product"])
+        M(["Curate products and moderate submissions"])
+    end
+    subgraph Q["Offline research boundary"]
+        X(["Collect and review research annotations"])
+        Y(["Run experimental NLP and evidence fusion"])
+        Z(["Compare methods on approved holdout — planned"])
+    end
+    C --- L & D & F & S
+    A --- M
+    R --- X & Y & Z
+    classDef study fill:#f1e8ff,stroke:#7956a1,color:#2f2044
+    class X,Y,Z study

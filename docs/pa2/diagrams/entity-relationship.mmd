@@ -1,0 +1,30 @@
+erDiagram
+    PRODUCTS ||..o{ CANONICAL_PRODUCT_FAMILIES : "is canonical source for"
+    CANONICAL_PRODUCT_FAMILIES |o..o{ PRODUCTS : "groups as members"
+    PRODUCTS |o..o{ PRODUCT_SUBMISSIONS : "is created product for"
+    PRODUCTS {
+        string id PK
+        string barcode UK
+        string name
+        string category
+        string_array ingredients "PostgreSQL TEXT array"
+        string ingredientsTextOriginal "nullable"
+        string ingredientsTextOriginalLanguage "nullable"
+        string ingredientsTextRu "nullable"
+        string ingredientsTextTranslatedRu "nullable"
+        string canonicalProductFamilyId FK "nullable"
+    }
+    CANONICAL_PRODUCT_FAMILIES {
+        string id PK
+        string canonicalName
+        string brand "nullable"
+        string variant "nullable"
+        string canonicalProductId FK
+    }
+    PRODUCT_SUBMISSIONS {
+        string id PK
+        string barcode "nullable and non-unique"
+        string_array ingredients "PostgreSQL TEXT array"
+        ProductSubmissionStatus status
+        string createdProductId FK "nullable"
+    }
