@@ -1,8 +1,8 @@
 # Supervisor Feedback and Project Response
 
-Supervisor feedback confirmation · [TAZA-36](https://tazascan.youtrack.cloud/issue/TAZA-36) (In Progress).
+Supervisor feedback documentation · [TAZA-36](https://tazascan.youtrack.cloud/issue/TAZA-36) (Done).
 
-The recommendations and responses below are attributed to PA2 report §12, Table 14. This is the report's summary. The documents linked below show how the project records the response. Consultation dates, signatures, and separate approval records are unconfirmed.
+The student confirmed that the supervisor feedback in the final PA2 Word report is genuine. The six recommendations and project responses below reproduce the report's summary in §12, Table 14, and link to the corresponding repository evidence. Consultation dates, signatures, and separate approval decisions remain undocumented here.
 
 | Recommendation | Project Response | Current response evidence |
 | --- | --- | --- |
@@ -13,4 +13,4 @@ The recommendations and responses below are attributed to PA2 report §12, Table
 | Analyze incorrect predictions. | Include method-specific error analysis. | [Error analysis plan](verification-and-evaluation-plan.md#measurement-and-error-analysis) |
 | Justify final method selection experimentally. | Base production integration on independent evaluation results. | [PoC conclusions and limits](proof-of-concept.md#interpretation) |
 
-Before submission, the student should confirm that this summary accurately reflects the consultations and provide whatever separate feedback evidence the instructor requires. Dataset expansion, partition proportions, final scoring definitions, and production adoption remain separate approval decisions. [Pending decisions](verification-and-evaluation-plan.md#dataset-and-split-decisions)
+Provide any separate feedback evidence the instructor requires through Moodle. Dataset expansion, partition proportions, final scoring definitions, and production adoption remain separate approval decisions. [Pending decisions](verification-and-evaluation-plan.md#dataset-and-split-decisions)
