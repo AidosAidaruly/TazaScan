@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="734.4pt" height="406.8pt" viewBox="0 0 734.4 406.8" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <title>Weekly Throughput</title>
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:title>Weekly Throughput</dc:title>
+    <dc:description>Recorded last visible Done transitions: December 1–6 zero, 7–13 five, 14–20 zero, and 21–25 one. Twelve unknown dates are excluded.</dc:description>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 406.8
+L 734.4 406.8
+L 734.4 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 88.128 309.168
+L 682.992 309.168
+L 682.992 109.836
+L 88.128 109.836
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1"/>
+     <g id="text_1">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #24384d" x="157.059104" y="325.286125" transform="rotate(-0 157.059104 325.286125)">Dec 1–6*</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2"/>
+     <g id="text_2">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #24384d" x="309.393035" y="325.286125" transform="rotate(-0 309.393035 325.286125)">Dec 7–13</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3"/>
+     <g id="text_3">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #24384d" x="461.726965" y="325.286125" transform="rotate(-0 461.726965 325.286125)">Dec 14–20</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4"/>
+     <g id="text_4">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #24384d" x="614.060896" y="325.286125" transform="rotate(-0 614.060896 325.286125)">Dec 21–25*</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_5">
+      <path d="M 88.128 309.168
+L 682.992 309.168
+" clip-path="url(#p52f5d8d464)" style="fill: none; stroke: #d9e3ec; stroke-width: 0.85; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6"/>
+     <g id="text_5">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #24384d" x="81.128" y="313.727062" transform="rotate(-0 81.128 313.727062)">0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_7">
+      <path d="M 88.128 275.946
+L 682.992 275.946
+" clip-path="url(#p52f5d8d464)" style="fill: none; stroke: #d9e3ec; stroke-width: 0.85; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8"/>
+     <g id="text_6">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #24384d" x="81.128" y="280.505063" transform="rotate(-0 81.128 280.505063)">1</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_9">
+      <path d="M 88.128 242.724
+L 682.992 242.724
+" clip-path="url(#p52f5d8d464)" style="fill: none; stroke: #d9e3ec; stroke-width: 0.85; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10"/>
+     <g id="text_7">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #24384d" x="81.128" y="247.283063" transform="rotate(-0 81.128 247.283063)">2</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_11">
+      <path d="M 88.128 209.502
+L 682.992 209.502
+" clip-path="url(#p52f5d8d464)" style="fill: none; stroke: #d9e3ec; stroke-width: 0.85; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12"/>
+     <g id="text_8">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #24384d" x="81.128" y="214.061063" transform="rotate(-0 81.128 214.061063)">3</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_13">
+      <path d="M 88.128 176.28
+L 682.992 176.28
+" clip-path="url(#p52f5d8d464)" style="fill: none; stroke: #d9e3ec; stroke-width: 0.85; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_14"/>
+     <g id="text_9">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #24384d" x="81.128" y="180.839063" transform="rotate(-0 81.128 180.839063)">4</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_15">
+      <path d="M 88.128 143.058
+L 682.992 143.058
+" clip-path="url(#p52f5d8d464)" style="fill: none; stroke: #d9e3ec; stroke-width: 0.85; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_16"/>
+     <g id="text_10">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #24384d" x="81.128" y="147.617063" transform="rotate(-0 81.128 147.617063)">5</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_17">
+      <path d="M 88.128 109.836
+L 682.992 109.836
+" clip-path="url(#p52f5d8d464)" style="fill: none; stroke: #d9e3ec; stroke-width: 0.85; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_18"/>
+     <g id="text_11">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #24384d" x="81.128" y="114.395063" transform="rotate(-0 81.128 114.395063)">6</text>
+     </g>
+    </g>
+    <g id="text_12">
+     <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #24384d" x="58.997375" y="209.502" transform="rotate(-90 58.997375 209.502)">Recorded transitions</text>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 88.128 309.168
+L 682.992 309.168
+" style="fill: none; stroke: #d9e3ec; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 115.167273 309.168
+L 198.950935 309.168
+L 198.950935 309.168
+L 115.167273 309.168
+z
+" clip-path="url(#p52f5d8d464)" style="fill: #3977b2"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 267.501204 309.168
+L 351.284866 309.168
+L 351.284866 143.058
+L 267.501204 143.058
+z
+" clip-path="url(#p52f5d8d464)" style="fill: #3977b2"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 419.835134 309.168
+L 503.618796 309.168
+L 503.618796 309.168
+L 419.835134 309.168
+z
+" clip-path="url(#p52f5d8d464)" style="fill: #3977b2"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 572.169065 309.168
+L 655.952727 309.168
+L 655.952727 275.946
+L 572.169065 275.946
+z
+" clip-path="url(#p52f5d8d464)" style="fill: #3977b2"/>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #18324b" x="157.059104" y="302.269797" transform="rotate(-0 157.059104 302.269797)">0</text>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #18324b" x="309.393035" y="136.159798" transform="rotate(-0 309.393035 136.159798)">5</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #18324b" x="461.726965" y="302.269797" transform="rotate(-0 461.726965 302.269797)">0</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #18324b" x="614.060896" y="269.047798" transform="rotate(-0 614.060896 269.047798)">1</text>
+   </g>
+  </g>
+  <g id="text_17">
+   <text style="font-weight: 700; font-size: 20px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #18324b" x="51.408" y="43.672875" transform="rotate(-0 51.408 43.672875)">Recorded weekly Done transitions</text>
+  </g>
+  <g id="text_18">
+   <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #50647a" x="51.408" y="69.378281" transform="rotate(-0 51.408 69.378281)">Last visible transitions among 18 Done tasks in the original snapshot.</text>
+  </g>
+  <g id="text_19">
+   <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #50647a" transform="translate(51.408 365.180891)">6 recorded dates; 12 dates Unknown and excluded. Zero = no recorded transition, not zero work.</text>
+   <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #50647a" transform="translate(51.408 378.278313)">* Partial calendar week. Counts are an incomplete throughput proxy, not formal sprint velocity.</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p52f5d8d464">
+   <rect x="88.128" y="109.836" width="594.864" height="199.332"/>
+  </clipPath>
+ </defs>
+</svg>

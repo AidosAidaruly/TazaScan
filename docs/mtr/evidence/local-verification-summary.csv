@@ -1,0 +1,18 @@
+date,source,check,reported_result,interpretation
+2026-12-25,student-supplied console log,PostgreSQL service,Running,Local service state at check; not a data-quality guarantee
+2026-12-25,student-supplied server log,API startup,port 4000,Backend started in local environment
+2026-12-25,student-supplied server log,GET /health,HTTP 200,Reported successful health check
+2026-12-25,student-supplied server log,GET /health/ready,HTTP 200,Reported successful readiness check
+2026-12-25,student-supplied server log,GET /products,HTTP 200,Catalog listing responded
+2026-12-25,student-supplied server log,GET /products/barcode/:barcode,HTTP 200,API barcode lookup; not a device scan
+2026-12-25,student-supplied server log,GET /products/:id/allergen-analysis (one differing identifier),HTTP 404,Observed non-success response; reason not independently diagnosed
+2026-12-25,student-supplied server log,GET /products/:id/allergen-analysis (other subsequent requests),HTTP 200,Successful subsequent analysis responses
+2026-12-25,student-supplied server log,GET /products with name search,HTTP 200,API search responses; not a UI test
+2026-12-25,student summary,Dark Chocolate,milk/soy; needs_review,Reported findings; no safety or completeness claim
+2026-12-25,student summary,French product,empty findings; needs_review,Not evidence of allergen absence
+2026-12-25,student-supplied console log,Dataset validator node test runner,35 passed; 0 fail; 866.4574 ms; exit 0,Latest validator unit run
+2026-12-25,student-supplied console log,Illustrative valid fixture,8 records; exit 0,Synthetic records only
+2026-12-25,student-supplied console log,Illustrative invalid fixture,10 expected validation issues; exit 1,Expected invalid fixture rejection
+2026-12-25,student summary,Latest full backend npm test -- --maxWorkers=2,1299/1300 passed; one 5000 ms timeout,Full suite not fully successful
+2026-12-25,student summary,Isolated retest,Passed in 3738 ms,Separate test result; root cause unknown
+2026-12-25,student summary,Flutter UI and real dataset,Not checked,No fresh UI/data evaluation claim

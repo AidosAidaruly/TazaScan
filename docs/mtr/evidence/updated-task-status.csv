@@ -1,0 +1,4 @@
+snapshot_date,snapshot_time_utc_approx,scope,scope_total,state,task_count,share_percent,evidence
+2026-12-25,13:59 (approx.),Expanded 33-task scope after TAZA-38–TAZA-44,33,Done,18,54.55,User-reported repeat YouTrack verification
+2026-12-25,13:59 (approx.),Expanded 33-task scope after TAZA-38–TAZA-44,33,In Progress,8,24.24,User-reported repeat YouTrack verification
+2026-12-25,13:59 (approx.),Expanded 33-task scope after TAZA-38–TAZA-44,33,Open / Registered,7,21.21,User-reported repeat YouTrack verification

@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="734.4pt" height="331.2pt" viewBox="0 0 734.4 331.2" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <title>Task Status</title>
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:title>Task Status</dc:title>
+    <dc:description>Original 26-task snapshot: 18 Done, 6 In Progress, and 2 Open or Registered; 8 remain. Subsequent MTR issues excluded.</dc:description>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 331.2
+L 734.4 331.2
+L 734.4 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 51.408 192.12912
+L 488.658462 192.12912
+L 488.658462 135.75888
+L 51.408 135.75888
+z
+" clip-path="url(#pd1a5ea1f89)" style="fill: #277959"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 488.658462 192.12912
+L 634.408615 192.12912
+L 634.408615 135.75888
+L 488.658462 135.75888
+z
+" clip-path="url(#pd1a5ea1f89)" style="fill: #d49a2b"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 634.408615 192.12912
+L 682.992 192.12912
+L 682.992 135.75888
+L 634.408615 135.75888
+z
+" clip-path="url(#pd1a5ea1f89)" style="fill: #aab9c8"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 17px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="270.033231" y="168.634937" transform="rotate(-0 270.033231 168.634937)">18</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 17px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #18324b" x="561.533538" y="168.634937" transform="rotate(-0 561.533538 168.634937)">6</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 17px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #18324b" x="658.700308" y="168.634937" transform="rotate(-0 658.700308 168.634937)">2</text>
+   </g>
+  </g>
+  <g id="patch_5">
+   <path d="M 51.408 229.8528
+L 64.6272 229.8528
+L 64.6272 219.2544
+L 51.408 219.2544
+z
+" style="fill: #277959; stroke: #277959; stroke-linejoin: miter"/>
+  </g>
+  <g id="patch_6">
+   <path d="M 290.088 229.8528
+L 303.3072 229.8528
+L 303.3072 219.2544
+L 290.088 219.2544
+z
+" style="fill: #d49a2b; stroke: #d49a2b; stroke-linejoin: miter"/>
+  </g>
+  <g id="patch_7">
+   <path d="M 517.752 229.8528
+L 530.9712 229.8528
+L 530.9712 219.2544
+L 517.752 219.2544
+z
+" style="fill: #aab9c8; stroke: #aab9c8; stroke-linejoin: miter"/>
+  </g>
+  <g id="text_4">
+   <text style="font-weight: 700; font-size: 20px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #18324b" x="51.408" y="38.380875" transform="rotate(-0 51.408 38.380875)">Original task status — 25 December 2026</text>
+  </g>
+  <g id="text_5">
+   <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #50647a" x="51.408" y="58.038281" transform="rotate(-0 51.408 58.038281)">Pre-MTR scope snapshot: 26 tasks; seven later MTR additions excluded.</text>
+  </g>
+  <g id="text_6">
+   <text style="font-weight: 700; font-size: 25px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #277959" x="51.408" y="94.392" transform="rotate(-0 51.408 94.392)">69.23%</text>
+  </g>
+  <g id="text_7">
+   <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #18324b" x="194.616" y="94.392" transform="rotate(-0 194.616 94.392)">18 of 26 tasks marked Done</text>
+  </g>
+  <g id="text_8">
+   <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #18324b" x="70.5024" y="227.257712" transform="rotate(-0 70.5024 227.257712)">Done</text>
+  </g>
+  <g id="text_9">
+   <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #50647a" x="70.5024" y="244.010944" transform="rotate(-0 70.5024 244.010944)">18 tasks · 69.23%</text>
+  </g>
+  <g id="text_10">
+   <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #18324b" x="309.1824" y="227.171775" transform="rotate(-0 309.1824 227.171775)">In Progress</text>
+  </g>
+  <g id="text_11">
+   <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #50647a" x="309.1824" y="244.010944" transform="rotate(-0 309.1824 244.010944)">6 tasks · 23.08%</text>
+  </g>
+  <g id="text_12">
+   <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #18324b" x="536.8464" y="227.214744" transform="rotate(-0 536.8464 227.214744)">Open / Registered</text>
+  </g>
+  <g id="text_13">
+   <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #50647a" x="536.8464" y="244.010944" transform="rotate(-0 536.8464 244.010944)">2 tasks · 7.69%</text>
+  </g>
+  <g id="text_14">
+   <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #50647a" transform="translate(51.408 294.494891)">Remaining: 8 tasks (30.77%). Unweighted issue count, not a percentage of the whole diploma scope.</text>
+   <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #50647a" transform="translate(51.408 307.592312)">Source: user-reported YouTrack snapshot before TAZA-38–TAZA-44.</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pd1a5ea1f89">
+   <rect x="51.408" y="125.856" width="631.584" height="76.176"/>
+  </clipPath>
+ </defs>
+</svg>

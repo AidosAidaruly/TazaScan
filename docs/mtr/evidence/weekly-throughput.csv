@@ -1,0 +1,5 @@
+period_start,period_end,recorded_last_done_transitions,partial_calendar_week
+2026-12-01,2026-12-06,0,yes
+2026-12-07,2026-12-13,5,no
+2026-12-14,2026-12-20,0,no
+2026-12-21,2026-12-25,1,yes

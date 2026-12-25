@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="813.6pt" height="428.4pt" viewBox="0 0 813.6 428.4" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <title>Task scope comparison — 25 December 2026</title>
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:title>Task scope comparison — 25 December 2026</dc:title>
+    <dc:description>Original scope 26 tasks: 18 Done, 6 In Progress, 2 Open. Expanded scope at approximately 13:59 UTC: 33 tasks, 18 Done, 8 In Progress, 7 Open. Seven added MTR tasks; separate snapshots, not a burndown.</dc:description>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 428.4
+L 813.6 428.4
+L 813.6 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 244.08 312.732
+L 748.512 312.732
+L 748.512 124.236
+L 244.08 124.236
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 244.08 312.732
+L 244.08 124.236
+" clip-path="url(#pfae2568c52)" style="fill: none; stroke: #d9e3ec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2"/>
+     <g id="text_1">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #24384d" x="244.08" y="329.850125" transform="rotate(-0 244.08 329.850125)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 314.14 312.732
+L 314.14 124.236
+" clip-path="url(#pfae2568c52)" style="fill: none; stroke: #d9e3ec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4"/>
+     <g id="text_2">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #24384d" x="314.14" y="329.850125" transform="rotate(-0 314.14 329.850125)">5</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 384.2 312.732
+L 384.2 124.236
+" clip-path="url(#pfae2568c52)" style="fill: none; stroke: #d9e3ec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6"/>
+     <g id="text_3">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #24384d" x="384.2" y="329.850125" transform="rotate(-0 384.2 329.850125)">10</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 454.26 312.732
+L 454.26 124.236
+" clip-path="url(#pfae2568c52)" style="fill: none; stroke: #d9e3ec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8"/>
+     <g id="text_4">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #24384d" x="454.26" y="329.850125" transform="rotate(-0 454.26 329.850125)">15</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 524.32 312.732
+L 524.32 124.236
+" clip-path="url(#pfae2568c52)" style="fill: none; stroke: #d9e3ec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10"/>
+     <g id="text_5">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #24384d" x="524.32" y="329.850125" transform="rotate(-0 524.32 329.850125)">20</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_11">
+      <path d="M 594.38 312.732
+L 594.38 124.236
+" clip-path="url(#pfae2568c52)" style="fill: none; stroke: #d9e3ec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12"/>
+     <g id="text_6">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #24384d" x="594.38" y="329.850125" transform="rotate(-0 594.38 329.850125)">25</text>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_13">
+      <path d="M 664.44 312.732
+L 664.44 124.236
+" clip-path="url(#pfae2568c52)" style="fill: none; stroke: #d9e3ec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_14"/>
+     <g id="text_7">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #24384d" x="664.44" y="329.850125" transform="rotate(-0 664.44 329.850125)">30</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_15">
+      <path d="M 734.5 312.732
+L 734.5 124.236
+" clip-path="url(#pfae2568c52)" style="fill: none; stroke: #d9e3ec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_16"/>
+     <g id="text_8">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #24384d" x="734.5" y="329.850125" transform="rotate(-0 734.5 329.850125)">35</text>
+     </g>
+    </g>
+    <g id="text_9">
+     <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #24384d" x="496.296" y="350.463875" transform="rotate(-0 496.296 350.463875)">Number of tracked tasks</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_17"/>
+     <g id="text_10">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #24384d" transform="translate(150.115 174.396187)">Original scope</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #24384d" transform="translate(107.179375 187.833562)">18/26 Done (69.23%)</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_18"/>
+     <g id="text_11">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #24384d" transform="translate(137.190625 253.3575)">Expanded scope</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #24384d" transform="translate(163.841875 266.794875)">~13:59 UTC</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #24384d" transform="translate(107.179375 280.23225)">18/33 Done (54.55%)</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 244.08 200.0628
+L 496.296 200.0628
+L 496.296 151.2252
+L 244.08 151.2252
+z
+" clip-path="url(#pfae2568c52)" style="fill: #277959"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 496.296 200.0628
+L 580.368 200.0628
+L 580.368 151.2252
+L 496.296 151.2252
+z
+" clip-path="url(#pfae2568c52)" style="fill: #d49a2b"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 580.368 200.0628
+L 608.392 200.0628
+L 608.392 151.2252
+L 580.368 151.2252
+z
+" clip-path="url(#pfae2568c52)" style="fill: #aab9c8"/>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #18324b" x="615.398" y="179.231188" transform="rotate(-0 615.398 179.231188)">26</text>
+   </g>
+   <g id="patch_6">
+    <path d="M 244.08 285.7428
+L 496.296 285.7428
+L 496.296 236.9052
+L 244.08 236.9052
+z
+" clip-path="url(#pfae2568c52)" style="fill: #277959"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 496.296 285.7428
+L 608.392 285.7428
+L 608.392 236.9052
+L 496.296 236.9052
+z
+" clip-path="url(#pfae2568c52)" style="fill: #d49a2b"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 608.392 285.7428
+L 706.476 285.7428
+L 706.476 236.9052
+L 608.392 236.9052
+z
+" clip-path="url(#pfae2568c52)" style="fill: #aab9c8"/>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #18324b" x="713.482" y="264.911187" transform="rotate(-0 713.482 264.911187)">33</text>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="370.188" y="179.231188" transform="rotate(-0 370.188 179.231188)">18</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #18324b" x="538.332" y="179.231188" transform="rotate(-0 538.332 179.231188)">6</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #18324b" x="594.38" y="179.231188" transform="rotate(-0 594.38 179.231188)">2</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="370.188" y="264.911187" transform="rotate(-0 370.188 264.911187)">18</text>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #18324b" x="552.344" y="264.911187" transform="rotate(-0 552.344 264.911187)">8</text>
+   </g>
+   <g id="text_19">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #18324b" x="657.434" y="264.911187" transform="rotate(-0 657.434 264.911187)">7</text>
+   </g>
+  </g>
+  <g id="patch_9">
+   <path d="M 244.08 105.3864
+L 257.0976 105.3864
+L 257.0976 94.6764
+L 244.08 94.6764
+z
+" style="fill: #277959; stroke: #277959; stroke-linejoin: miter"/>
+  </g>
+  <g id="patch_10">
+   <path d="M 390.528 105.3864
+L 403.5456 105.3864
+L 403.5456 94.6764
+L 390.528 94.6764
+z
+" style="fill: #d49a2b; stroke: #d49a2b; stroke-linejoin: miter"/>
+  </g>
+  <g id="patch_11">
+   <path d="M 561.384 105.3864
+L 574.4016 105.3864
+L 574.4016 94.6764
+L 561.384 94.6764
+z
+" style="fill: #aab9c8; stroke: #aab9c8; stroke-linejoin: miter"/>
+  </g>
+  <g id="text_20">
+   <text style="font-weight: 700; font-size: 21px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #18324b" x="52.884" y="41.660719" transform="rotate(-0 52.884 41.660719)">Task scope comparison — 25 December 2026</text>
+  </g>
+  <g id="text_21">
+   <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #50647a" x="52.884" y="69.094125" transform="rotate(-0 52.884 69.094125)">Separate snapshots on a common task-count scale; seven MTR tasks added.</text>
+  </g>
+  <g id="text_22">
+   <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #18324b" x="261.9792" y="102.714544" transform="rotate(-0 261.9792 102.714544)">Done</text>
+  </g>
+  <g id="text_23">
+   <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #18324b" x="408.4272" y="102.714544" transform="rotate(-0 408.4272 102.714544)">In Progress</text>
+  </g>
+  <g id="text_24">
+   <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #18324b" x="579.2832" y="102.714544" transform="rotate(-0 579.2832 102.714544)">Open / Registered</text>
+  </g>
+  <g id="text_25">
+   <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #50647a" transform="translate(52.884 386.760035)">Scope: +7 tasks. Aggregate Done count: 18 in both snapshots. Remaining: 8 of 26 vs. 15 of 33.</text>
+   <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #50647a" transform="translate(52.884 400.512328)">The percentages use different denominators and do not constitute a historical burndown or evidence of lost work.</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pfae2568c52">
+   <rect x="244.08" y="124.236" width="504.432" height="188.496"/>
+  </clipPath>
+ </defs>
+</svg>

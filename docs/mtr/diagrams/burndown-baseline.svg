@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="734.4pt" height="406.8pt" viewBox="0 0 734.4 406.8" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <title>Burndown Baseline</title>
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:title>Burndown Baseline</dc:title>
+    <dc:description>Single verified baseline on December 25, 8 remaining tasks from original 26. No historical or ideal line drawn.</dc:description>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 406.8
+L 734.4 406.8
+L 734.4 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 88.128 305.1
+L 682.992 305.1
+L 682.992 109.836
+L 88.128 109.836
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1"/>
+     <g id="text_1">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #24384d" x="385.56" y="321.218125" transform="rotate(-0 385.56 321.218125)">25 Dec 2026</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_2">
+      <path d="M 88.128 305.1
+L 682.992 305.1
+" clip-path="url(#pd3970f3a56)" style="fill: none; stroke: #d9e3ec; stroke-width: 0.85; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_3"/>
+     <g id="text_2">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #24384d" x="81.128" y="309.659063" transform="rotate(-0 81.128 309.659063)">0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_4">
+      <path d="M 88.128 270.231429
+L 682.992 270.231429
+" clip-path="url(#pd3970f3a56)" style="fill: none; stroke: #d9e3ec; stroke-width: 0.85; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_5"/>
+     <g id="text_3">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #24384d" x="81.128" y="274.790491" transform="rotate(-0 81.128 274.790491)">5</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_6">
+      <path d="M 88.128 235.362857
+L 682.992 235.362857
+" clip-path="url(#pd3970f3a56)" style="fill: none; stroke: #d9e3ec; stroke-width: 0.85; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_7"/>
+     <g id="text_4">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #24384d" x="81.128" y="239.92192" transform="rotate(-0 81.128 239.92192)">10</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_8">
+      <path d="M 88.128 200.494286
+L 682.992 200.494286
+" clip-path="url(#pd3970f3a56)" style="fill: none; stroke: #d9e3ec; stroke-width: 0.85; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_9"/>
+     <g id="text_5">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #24384d" x="81.128" y="205.053348" transform="rotate(-0 81.128 205.053348)">15</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_10">
+      <path d="M 88.128 165.625714
+L 682.992 165.625714
+" clip-path="url(#pd3970f3a56)" style="fill: none; stroke: #d9e3ec; stroke-width: 0.85; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_11"/>
+     <g id="text_6">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #24384d" x="81.128" y="170.184777" transform="rotate(-0 81.128 170.184777)">20</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_12">
+      <path d="M 88.128 130.757143
+L 682.992 130.757143
+" clip-path="url(#pd3970f3a56)" style="fill: none; stroke: #d9e3ec; stroke-width: 0.85; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_13"/>
+     <g id="text_7">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #24384d" x="81.128" y="135.316205" transform="rotate(-0 81.128 135.316205)">25</text>
+     </g>
+    </g>
+    <g id="text_8">
+     <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #24384d" x="51.362375" y="207.468" transform="rotate(-90 51.362375 207.468)">Remaining tasks</text>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 88.128 305.1
+L 682.992 305.1
+" style="fill: none; stroke: #d9e3ec; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_9">
+    <g id="patch_4">
+     <path d="M 404.8674 264.835848
+L 601.35615 264.835848
+L 601.35615 233.784723
+L 404.8674 233.784723
+z
+" style="fill: #ffffff; opacity: 0.95"/>
+    </g>
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #18324b" transform="translate(407.8674 245.902848)">8 remaining of 26 original tasks</text>
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #18324b" transform="translate(407.8674 259.340223)">18 marked Done</text>
+   </g>
+   <g id="PathCollection_1">
+    <defs>
+     <path id="m801cb9871e" d="M 0 6.519202
+C 1.728913 6.519202 3.387246 5.832298 4.609772 4.609772
+C 5.832298 3.387246 6.519202 1.728913 6.519202 0
+C 6.519202 -1.728913 5.832298 -3.387246 4.609772 -4.609772
+C 3.387246 -5.832298 1.728913 -6.519202 0 -6.519202
+C -1.728913 -6.519202 -3.387246 -5.832298 -4.609772 -4.609772
+C -5.832298 -3.387246 -6.519202 -1.728913 -6.519202 0
+C -6.519202 1.728913 -5.832298 3.387246 -4.609772 4.609772
+C -3.387246 5.832298 -1.728913 6.519202 0 6.519202
+z
+" style="stroke: #ffffff; stroke-width: 1.6"/>
+    </defs>
+    <g clip-path="url(#pd3970f3a56)">
+     <use xlink:href="#m801cb9871e" x="385.56" y="249.310286" style="fill: #3977b2; stroke: #ffffff; stroke-width: 1.6"/>
+    </g>
+   </g>
+  </g>
+  <g id="text_10">
+   <text style="font-weight: 700; font-size: 20px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #18324b" x="51.408" y="43.672875" transform="rotate(-0 51.408 43.672875)">Verified task-count burndown baseline</text>
+  </g>
+  <g id="text_11">
+   <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #50647a" x="51.408" y="69.378281" transform="rotate(-0 51.408 69.378281)">Original scope only — a single measured status point, not a historical burndown.</text>
+  </g>
+  <g id="text_12">
+   <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #50647a" transform="translate(51.408 365.180891)">No historical line or ideal forecast is asserted: only one reliable baseline is available.</text>
+   <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #50647a" transform="translate(51.408 378.278313)">The MTR submission deadline is not the deadline for completing the entire original backlog.</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pd3970f3a56">
+   <rect x="88.128" y="109.836" width="594.864" height="195.264"/>
+  </clipPath>
+ </defs>
+</svg>

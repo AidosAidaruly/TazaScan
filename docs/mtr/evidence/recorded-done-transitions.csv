@@ -1,0 +1,19 @@
+issue_id,title,created_as_displayed,last_visible_done_transition_as_displayed,transition_evidence,note
+TAZA-36,PA2 — Confirm Supervisor Feedback,2026-12-24 12:07,2026-12-24 12:19,Activity transition reported,Recorded in Activity; last In Progress → Done after an earlier reopen.
+TAZA-35,"PA2 — Prepare Verification Plan, Project Schedule and Risk Register",2026-12-24 12:06,Unknown,Unknown,Activity did not show a Done transition; auto-Resolved date excluded.
+TAZA-34,PA2 — Document Proof of Concept and UX Evidence,2026-12-24 12:06,Unknown,Unknown,Activity did not show a Done transition; auto-Resolved date excluded.
+TAZA-33,PA2 — Document Architecture and ADRs,2026-12-24 12:05,Unknown,Unknown,Activity did not show a Done transition; auto-Resolved date excluded.
+TAZA-32,PA2 — Prepare SRS and Product Backlog,2026-12-24 12:04,Unknown,Unknown,Activity did not show a Done transition; auto-Resolved date excluded.
+TAZA-31,PA1 — Prepare GitHub Documentation and Submission,2026-12-20 16:31,Unknown,Unknown,Activity did not show a Done transition; auto-Resolved date excluded.
+TAZA-30,PA1 — Prepare Academic Report and AI Use Statement,2026-12-20 16:31,Unknown,Unknown,Activity did not show a Done transition; auto-Resolved date excluded.
+TAZA-29,PA1 — Design Experimental Evaluation Methodology,2026-12-20 16:31,Unknown,Unknown,Activity did not show a Done transition; auto-Resolved date excluded.
+TAZA-28,"PA1 — Define Technology Stack, Scope and Success Criteria",2026-12-20 16:30,Unknown,Unknown,Activity did not show a Done transition; auto-Resolved date excluded.
+TAZA-27,PA1 — Conduct Literature Review and Existing Solutions Analysis,2026-12-20 16:30,Unknown,Unknown,Activity did not show a Done transition; auto-Resolved date excluded.
+TAZA-26,PA1 — Prepare Project Charter and Proposal,2026-12-20 16:30,Unknown,Unknown,Activity did not show a Done transition; auto-Resolved date excluded.
+TAZA-25,Refine allergen analysis UI/UX,2026-12-08 11:31,2026-12-08 13:49,Activity transition reported,Activity comment with attached In Progress → Done transition.
+TAZA-22,Implement allergen analysis REST API endpoint,2026-12-08 06:29,2026-12-08 07:21,Activity transition reported,Activity comment with attached In Progress → Done transition.
+TAZA-14,Implement rule-based allergen detection baseline,2026-10-23 12:31,2026-12-08 06:31,Activity transition reported,Separate In Progress → Done transition; comment claims completion Dec 7 and merge Dec 8; description still says Planned.
+TAZA-20,Implement allergen taxonomy and analysis contracts,2026-12-07 10:40,2026-12-07 11:09,Activity transition reported,Activity comment with attached In Progress → Done transition.
+TAZA-12,Add Pre-Defense 1 documentation to GitHub,2026-10-23 09:26,2026-12-07 10:39,Activity transition reported,Activity: Verified → Done after In Progress → Verified.
+TAZA-19,Define allergen domain design and assess ingredient data,2026-12-07 10:39,Unknown,Unknown,Comment claims completion on Dec 7 but does not verify the transition date.
+TAZA-18,Conduct diploma technical architecture audit,2026-12-07 10:38,Unknown,Unknown,Comment claims audit completion on Dec 7 but does not verify the transition date.
